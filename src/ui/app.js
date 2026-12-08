@@ -1,4 +1,5 @@
 /* 画面全体の状態と描画の振り分け。
+ * 画面の位置は #start / #pick / #board / #preview の単純なハッシュで表す（埋め込み表示でも壊れない形）。
  * 設計データ（store）と画面の状態（ui）を分ける。開閉・展開・画面遷移は ui だけを変え、設計データには触れない。 */
 import { h, button, snapshotFocus, restoreFocus } from './dom.js';
 import { createStore } from '../core/store.js';
@@ -84,7 +85,7 @@ export function startApp(root) {
     },
     go(route, patch = {}) {
       Object.assign(app.ui, patch, { route, editor: null });
-      const hash = { start: '#/', pick: '#/pick', board: '#/board', preview: '#/preview' }[route] || '#/';
+      const hash = { start: '#start', pick: '#pick', board: '#board', preview: '#preview' }[route] || '#start';
       if (location.hash !== hash) history.pushState({}, '', hash);
       render();
       window.scrollTo(0, 0);
@@ -111,7 +112,7 @@ export function startApp(root) {
   window.addEventListener('popstate', () => {
     if (app._skipPop) { app._skipPop = false; return; }
     if (app.ui.editor) { app.closeEditor({ fromHistory: true }); return; }
-    const route = { '#/pick': 'pick', '#/board': 'board', '#/preview': 'preview' }[location.hash] || (store.get().garments.length ? 'board' : 'start');
+    const route = { '#pick': 'pick', '#board': 'board', '#preview': 'preview' }[location.hash] || (store.get().garments.length ? 'board' : 'start');
     app.ui.route = route; render();
   });
   window.addEventListener('keydown', (e) => {
