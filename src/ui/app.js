@@ -122,6 +122,12 @@ export function startApp(root) {
     }
   });
   window.matchMedia(DESKTOP).addEventListener('change', () => render());
+  // ソフトウェアキーボードで見える高さが変わったら、シートの最大高さを合わせる
+  if (window.visualViewport) {
+    const fit = () => document.documentElement.style.setProperty('--vvh', window.visualViewport.height + 'px');
+    window.visualViewport.addEventListener('resize', fit);
+    fit();
+  }
 
   /* ---------- 描画 ---------- */
   const header = h('header', { class: 'top', id: 'top' });

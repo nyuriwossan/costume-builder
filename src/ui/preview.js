@@ -1,6 +1,7 @@
 /* プロンプトの確認（スマホは専用画面、PCは右パネル）。形式とHEX表示は端末に記憶する。 */
 import { h, button } from './dom.js';
 import { detailedSentences, short, markdown, japaneseStructure } from '../gen/compose.js';
+import { activeWarnings } from '../model/warnings.js';
 
 const FORMATS = [
   { id: 'detailed', labelJa: '詳細版', lang: 'en' },
@@ -53,6 +54,7 @@ export function renderPreview(app, { compact = false } = {}) {
       button('この形式でコピー', () => copy(app, text), { class: 'btn btn--ink btn--wide', disabled: !text, 'data-k': 'pv:copy' + (compact ? ':c' : '') }),
       issues.length ? h('div', { class: 'issues' }, h('h3', { class: 'field-label', text: '出力していない指定' }),
         h('ul', {}, issues.map((i) => h('li', { text: i.messageJa })))) : null,
+      (() => { const ws = activeWarnings(o); return ws.length ? button(`確認事項 ${ws.length}件を見る`, () => app.openEditor({ kind: 'warnings' }, 'pv:warn' + (compact ? ':c' : '')), { class: 'btn btn--wide', 'data-k': 'pv:warn' + (compact ? ':c' : '') }) : null; })(),
       compact ? null : button('裁断台へ戻る', () => app.go('board'), { class: 'btn btn--wide', 'data-k': 'pv:back' }))
   ];
 }

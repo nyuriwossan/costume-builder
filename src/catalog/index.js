@@ -11,6 +11,7 @@ import * as PT from '../data/builder/part-types.js';
 import * as GA from '../data/builder/garments.js';
 import * as DE from '../data/builder/decor.js';
 import * as MO from '../data/builder/modifiers.js';
+import * as AC from '../data/builder/accessories.js';
 
 function deepFreeze(o) {
   if (o && typeof o === 'object' && !Object.isFrozen(o)) {
@@ -27,9 +28,10 @@ const legacyDicts = {
 };
 export function legacyList(dict) {
   if (legacyDicts[dict]) return legacyDicts[dict];
-  const [head, sub] = dict.split('.');
+  const [head, sub, axis] = dict.split('.');
   if (head === 'parts') {
     const slot = LP.partSlots.find((s) => s.id === sub);
+    if (slot && axis) { const a = (slot.axes || []).find((x) => x.key === axis); return a ? a.options : null; }
     return slot && slot.options ? slot.options : null;
   }
   if (head === 'silhouette') return LP.silhouette[sub] || null;
@@ -55,16 +57,21 @@ const layers = S.layers.map((l) => {
 function resolveOption(o) {
   if (o.ref) {
     const { dict, id, rec } = resolveRef(o.ref);
-    return { id, labelJa: rec.labelJa, en: o.en || legacyEn(rec), mod: o.mod, suffix: o.suffix, noun: o.noun,
+    return { id, labelJa: rec.labelJa, en: o.en || legacyEn(rec), mod: o.mod, suffix: o.suffix, noun: o.noun, at: o.at,
       exclusive: !!o.exclusive, groupJa: rec.groupJa, tags: rec.tags || [], source: 'legacy', ref: dict + '/' + id };
   }
-  return { id: o.id, labelJa: o.labelJa, en: o.en || '', mod: o.mod, suffix: o.suffix, noun: o.noun, exclusive: !!o.exclusive, tags: [], source: 'cb' };
+  return { id: o.id, labelJa: o.labelJa, en: o.en || '', mod: o.mod, suffix: o.suffix, noun: o.noun, at: o.at, exclusive: !!o.exclusive, tags: o.tags || [], source: 'cb' };
 }
 const partTypes = PT.partTypes.map((p) => ({
   ...p,
   axes: p.axes.map((a) => ({ ...a, multi: !!a.multi, options: a.options.map(resolveOption) }))
 }));
 const partTypeById = new Map(partTypes.map((p) => [p.id, p]));
+const accessoryTypes = AC.accessoryTypes.map((t) => ({
+  ...t, plural: !!t.plural,
+  axes: t.axes.map((a) => ({ ...a, multi: !!a.multi, options: a.options.map(resolveOption) }))
+}));
+const accessoryTypeById = new Map(accessoryTypes.map((t) => [t.id, t]));
 
 /* ---------- 衣服 ---------- */
 const kinds = S.garmentKinds;
@@ -106,7 +113,7 @@ const locationById = new Map(locations.map((l) => [l.id, l]));
 export const catalog = deepFreeze({
   source: SOURCE,
   layers, coverageZones: S.coverageZones, garmentGroups: S.garmentGroups, garmentStyles: S.garmentStyles,
-  kinds, partTypes, partAreas: PT.partAreas, retiredLegacyOptions: PT.retiredLegacyOptions,
+  kinds, partTypes, partAreas: PT.partAreas, accessoryTypes, accessoryGroups: AC.accessoryGroups, accessoryNotPromoted: AC.accessoryNotPromoted, retiredLegacyOptions: PT.retiredLegacyOptions,
   singleGarments, ensembles, notPromoted: GA.notPromotedLegacyGarmentParts,
   locations, arrangements: DE.arrangements,
   colors: LC.colors, colorFamilies: LC.colorFamilies, colorRoles: LC.colorRoles,
@@ -122,6 +129,9 @@ const byId = (list, id) => list.find((x) => x.id === id) || null;
 export const getGarment = (id) => garmentById.get(id) || null;
 export const getKind = (id) => kindById.get(id) || null;
 export const getPartType = (id) => partTypeById.get(id) || null;
+export const getAccessoryType = (id) => accessoryTypeById.get(id) || null;
+/** 部位タイプまたは小物の種類（軸を持つ定義）を返す */
+export const getAxisDef = (id) => partTypeById.get(id) || accessoryTypeById.get(id) || null;
 export const getLocation = (id) => locationById.get(id) || null;
 export const getArrangement = (id) => byId(catalog.arrangements, id);
 export const getColor = (id) => byId(catalog.colors, id);
@@ -132,7 +142,7 @@ export const getLayer = (id) => byId(catalog.layers, id);
 export const getFit = (id) => byId(catalog.fits, id);
 export const getLength = (id) => byId(catalog.lengths, id);
 export function getAxis(partTypeId, key) {
-  const pt = getPartType(partTypeId);
+  const pt = getAxisDef(partTypeId);
   return pt ? pt.axes.find((a) => a.key === key) || null : null;
 }
 export function getOption(partTypeId, key, optionId) {
@@ -188,4 +198,22 @@ export function searchGarments(query, { group = null, style = null } = {}) {
     const hay = normalizeQuery([g.labelJa, g.en, ...(g.aliases || []), g.legacyCategoryJa || ''].join(' '));
     return q.split(' ').every((t) => hay.includes(t));
   });
+}
+
+/** 小物の検索：日本語・英語で種類（軸の値）まで引く。分類で絞り込める */
+export function searchAccessories(query, { group = null } = {}) {
+  const q = normalizeQuery(query);
+  const out = [];
+  for (const t of accessoryTypes) {
+    if (group && t.group !== group) continue;
+    const typeAxis = t.axes.find((a) => a.role === 'noun');
+    const hayT = normalizeQuery(t.labelJa + ' ' + t.head);
+    if (!q || q.split(' ').every((w) => hayT.includes(w))) out.push({ type: t, option: null });
+    if (!q || !typeAxis) continue;
+    for (const o of typeAxis.options) {
+      const hay = normalizeQuery(o.labelJa + ' ' + o.en + ' ' + t.labelJa);
+      if (q.split(' ').every((w) => hay.includes(w))) out.push({ type: t, option: o });
+    }
+  }
+  return out;
 }

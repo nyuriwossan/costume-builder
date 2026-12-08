@@ -146,7 +146,7 @@ for (const vp of VIEWPORTS) {
   await click(page, 'deco:t:lace_panels');
   await click(page, 'dloc:cb_bodice'); await click(page, 'darr:cb_arr_diagonal');
   await click(page, 'dc:mode:custom'); await click(page, 'dc:fam:white'); await click(page, 'dc:c:warm_ivory');
-  await k(page, 'dc:hex').fill('#f3ebd9'); await click(page, 'dc:hexset');
+  await click(page, 'dc:hexopen'); await k(page, 'dc:hex').fill('#f3ebd9'); await click(page, 'dc:hexset');
   await click(page, 'ed:commit');
   await layout(page, '裁断台（受入1）');
   await shot(page, vp, '05-board-case1', true);
@@ -261,6 +261,114 @@ for (const vp of VIEWPORTS) {
   await layout(page, '装飾を多数持つパーツの編集');
   await shot(page, vp, '09-sheet-many');
   await click(page, 'ed:cancel');
+
+  /* ===== Phase 2 ===== */
+  /* シート内で色を選んでも先頭へ戻らない（実機での指摘の回帰） */
+  await click(page, 'board:palette');
+  await click(page, 'pal:accent');
+  await click(page, 'palc:accent:fam:red');
+  const sc = page.locator('#side .editor');
+  await sc.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  const top0 = await sc.evaluate((el) => el.scrollTop);
+  await click(page, 'palc:accent:c:deep_crimson');
+  const top1 = await page.locator('#side .editor').evaluate((el) => el.scrollTop);
+  check('色を選んでもシートのスクロール位置を保つ', top0 > 50 && Math.abs(top1 - top0) < 40, `${top0} → ${top1}`);
+  check('確定ボタンの表記は「決定」', (await k(page, 'ed:commit').textContent()).trim() === '決定');
+  await click(page, 'ed:commit');
+
+  /* HSVピッカー：衣装の主色にHEXを設定 */
+  const blouse = await page.evaluate(() => window.costumeBuilder.store.get().garments.find((x) => x.catalogId === 'cb_blouse').iid);
+  await click(page, `card:${blouse}:base`);
+  await click(page, 'gc:mode:custom'); await click(page, 'gc:fam:white'); await click(page, 'gc:c:pure_white');
+  await click(page, 'gc:hexopen');
+  await layout(page, 'HSVピッカー');
+  await shot(page, vp, '10-hsv-picker');
+  await k(page, 'gc:hex').fill('#fafafa');
+  await click(page, 'gc:hexset');
+  await click(page, 'ed:commit');
+  check('HEXを色名と独立に保存', await page.evaluate((b) => { const g = window.costumeBuilder.store.get().garments.find((x) => x.iid === b); return g.color.colorId === 'pure_white' && g.color.hex === '#FAFAFA'; }, blouse));
+
+  /* 小物：同じ種類を複数、左右・指、装飾（取り付け先から継承） */
+  const addAcc = async (q, item) => { await click(page, 'board:addacc'); await k(page, 'acc:q').fill(q); await click(page, item); };
+  await addAcc('指輪', 'acc:item:cb_acc_ring:cb_ring_signet');
+  await click(page, 'acc:gem:cb_gem_ruby'); await click(page, 'acc:finger:cb_finger_ring'); await click(page, 'aside:left');
+  await layout(page, '小物の編集');
+  await shot(page, vp, '11-accessory-ring');
+  await click(page, 'ed:commit');
+  await addAcc('指輪', 'acc:item:cb_acc_ring:cb_ring_signet');
+  await click(page, 'acc:finger:cb_finger_index'); await click(page, 'aside:right');
+  await click(page, 'ed:commit');
+  const rings = await page.evaluate(() => window.costumeBuilder.store.get().accessories.filter((a) => a.category === 'cb_acc_ring').map((a) => a.iid));
+  check('同じ種類の小物を2つ追加（別ID）', rings.length === 2 && rings[0] !== rings[1]);
+  await click(page, 'acc:' + rings[1]); await click(page, 'acc:gem:cb_gem_sapphire'); await click(page, 'ed:commit');
+  check('片方の指輪の編集が他方に影響しない', await page.evaluate((r) => { const a = window.costumeBuilder.store.get().accessories; return a.find((x) => x.iid === r[0]).values.gem === 'cb_gem_ruby' && a.find((x) => x.iid === r[1]).values.gem === 'cb_gem_sapphire'; }, rings));
+  await addAcc('しずく', 'acc:item:cb_acc_earrings:cb_ear_drop');
+  await click(page, 'aside:left'); await click(page, 'ed:commit');
+  await addAcc('簪', 'acc:item:cb_acc_hair:cb_hair_kanzashi');
+  await click(page, 'acc:place:cb_hpos_side'); await click(page, 'aside:right'); await click(page, 'ed:commit');
+  await addAcc('チェーン', 'acc:item:cb_acc_necklace:cb_neck_chain');
+  await click(page, 'ac:mode:custom'); await click(page, 'ac:c:bright_gold');
+  await click(page, 'ed:adddeco'); await click(page, 'deco:t:pearl_details'); await click(page, 'dc:mode:inherit');
+  check('小物の装飾の連動先は「取り付け先」が先頭', (await k(page, 'dc:link:host:color').getAttribute('aria-pressed')) === 'true');
+  await click(page, 'ed:subcommit'); await click(page, 'ed:commit');
+  /* ベルト（小物）をワンピースに取り付け、衣装付属の帯と併用 */
+  const dress = await page.evaluate(() => window.costumeBuilder.store.get().garments.find((x) => x.catalogId === 'cb_dress').iid);
+  await click(page, `pin:${dress}:waist:both`); await click(page, 'ax:sash:obi'); await click(page, 'ed:commit');
+  await addAcc('ベルト', 'acc:item:cb_acc_belt:cb_belt_plain');
+  await click(page, 'aatt:' + dress); await click(page, 'ed:commit');
+  await layout(page, '小物入り裁断台');
+  await shot(page, vp, '12-board-accessories', true);
+  if (vp.mobile) await click(page, 'dock:preview');
+  await click(page, 'pv:fmt:detailed' + sfx); await click(page, 'pv:hex:off' + sfx);
+  const d2 = await out();
+  for (const [name, re] of [['指輪の左右と指', /signet ring set with a ruby on the left ring finger/], ['もう一方の指輪', /signet ring set with a sapphire on the right index finger/],
+    ['片耳の耳飾り', /a drop earring on the left ear/], ['髪飾りの位置と左右', /kanzashi hairpin on the right side of the head/],
+    ['小物の装飾が取り付け先の色を継承', /bright gold chain necklace decorated with bright gold pearl details/],
+    ['衣装付属の帯と小物のベルトの所属', /dress with [^.]*an obi[^.]*\.\s+Paired with [^.]*a belt over the dress/]]) check('英文：' + name, re.test(d2), d2);
+  if (vp.mobile) await click(page, 'pv:back');
+
+  /* 警告：条件ごとの維持と再判定、再表示 */
+  await click(page, 'board:warn');
+  await layout(page, '確認事項');
+  await shot(page, vp, '13-warnings');
+  const beltId = await page.evaluate(() => window.costumeBuilder.store.get().accessories.find((a) => a.category === 'cb_acc_belt').iid);
+  const dbl = await page.locator('[data-k^="warn:keep:double_belt:"]').count();
+  check('ベルトの二重は参考の警告', dbl === 1);
+  await page.locator('[data-k^="warn:keep:double_belt:"]').first().click();
+  check('維持した警告は一覧から外れ、維持の欄に出る', (await page.locator('[data-k^="warn:keep:double_belt:"]').count()) === 0 && (await page.locator('[data-k^="warn:show:double_belt:"]').count()) === 1);
+  await click(page, 'ed:cancel');
+  await click(page, 'board:palette'); await click(page, 'pal:gem'); await click(page, 'palc:gem:fam:gem'); await click(page, 'palc:gem:c:ruby_red'); await click(page, 'ed:commit');
+  check('無関係な変更では維持したまま', await page.evaluate(async () => { const W = await import('/costume-builder/src/model/warnings.js'); return !W.activeWarnings(window.costumeBuilder.store.get()).some((w) => w.ruleId === 'double_belt'); }));
+  await click(page, 'acc:' + beltId); await click(page, 'acc:type:cb_belt_corset'); await click(page, 'ed:commit');
+  check('関係する条件が変わると再表示', await page.evaluate(async () => { const W = await import('/costume-builder/src/model/warnings.js'); return W.activeWarnings(window.costumeBuilder.store.get()).some((w) => w.ruleId === 'double_belt'); }));
+
+  /* 重ね着：設定・循環の拒否・確認・削除と復元 */
+  await click(page, 'board:add'); await k(page, 'pick:q').fill('仕立てベスト'); await click(page, 'pick:item:tailored_vest');
+  await click(page, 'board:add'); await k(page, 'pick:q').fill('ジャケット'); await click(page, 'pick:item:cb_jacket');
+  const ids2 = await page.evaluate(() => { const o = window.costumeBuilder.store.get(); return { vest: o.garments.find((g) => g.catalogId === 'tailored_vest').iid, jacket: o.garments.find((g) => g.catalogId === 'cb_jacket').iid }; });
+  await click(page, `card:${ids2.vest}:menu`); await click(page, 'menu:layering');
+  await click(page, 'lay:under:' + blouse);
+  await click(page, `lay:over:${ids2.jacket}`);
+  await layout(page, '重ね着の設定');
+  await shot(page, vp, '14-layering');
+  await click(page, 'ed:cancel');
+  await click(page, `card:${blouse}:menu`); await click(page, 'menu:layering');
+  check('循環する重ね方は選べない', await k(page, 'lay:under:' + ids2.jacket).isDisabled());
+  await click(page, 'ed:cancel');
+  await click(page, 'board:layers');
+  const stackText = await page.locator('.stack-list').first().textContent();
+  check('重ね順の確認（内側→外側）', /ブラウス.*仕立てベスト.*ジャケット/.test(stackText), stackText);
+  await layout(page, '重ね着の確認');
+  await click(page, 'ed:cancel');
+  if (vp.mobile) await click(page, 'dock:preview');
+  check('英文の重ね着', /tailored vest, worn over the [^.]*blouse/.test(await out()) && /jacket, worn over the tailored vest/.test(await out()), await out());
+  if (vp.mobile) await click(page, 'pv:back');
+  await click(page, `card:${ids2.vest}:menu`);
+  check('削除の表示に解除される関係の件数', /重ね着の関係2件/.test(await k(page, 'menu:remove').textContent()));
+  await click(page, 'menu:remove');
+  check('削除で関係も消える', (await page.evaluate(() => window.costumeBuilder.store.get().layering.length)) === 0);
+  await click(page, 'toast:undo');
+  check('元に戻すで関係ごと復元', (await page.evaluate(() => window.costumeBuilder.store.get().layering.length)) === 2);
 
   /* 再読込で保持 */
   const s1 = await snap(page);

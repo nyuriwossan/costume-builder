@@ -17,8 +17,13 @@
  *   values { 軸キー: 値ID | 値ID[] }, color, material, patterns[], decorations[], ext
  * Decoration
  *   catalogId, location, arrangement, quantity, size, color, material
- * ColorRef     … undefined（指定なし） | { mode:'inherit', scope:'set'|'garment', role } | { mode:'custom', colorId?, hex? }
- * MaterialRef  … undefined（指定なし） | { mode:'inherit' }（パーツ・装飾のみ。所属衣装の素材） | { mode:'custom', materialId }
+ * Accessory
+ *   category（小物の種類）, side, attachedTo?, location?, values, color, color2, material, patterns[], decorations[], ext
+ * ColorRef     … undefined（指定なし） | { mode:'inherit', scope:'set'|'garment'|'host', role } | { mode:'custom', colorId?, hex? }
+ *                host＝装飾の取り付け先（パーツ・小物）。role は 'color' か 'color2'
+ * MaterialRef  … undefined（指定なし） | { mode:'inherit' }（所属衣装の素材） | { mode:'inherit', scope:'host' }（取り付け先の素材）
+ *                | { mode:'custom', materialId }
+ * ext.keptWarnings … 「このまま維持」を選んだ警告。発生条件の指紋（fp）ごとに保存する
  *
  * 未設定は「キーが無い／null」で表し、既定値で埋めない。 */
 import { newId } from '../core/ids.js';
@@ -41,6 +46,12 @@ export function createGarment(catalogId) {
 }
 export function createPart(type, side = 'both') {
   return { iid: newId('p'), type, side, values: {}, patterns: [], decorations: [], ext: {} };
+}
+/** 小物。category は小物の種類（cb_acc_*）。values は種類ごとの軸。
+ *  side：pair の小物は 'both'|'left'|'right'、single の小物は null|'left'|'right'。
+ *  attachedTo：取り付け先の衣装インスタンスID（任意）。location：取り付け先での位置（任意） */
+export function createAccessory(category, side = null) {
+  return { iid: newId('a'), category, side, values: {}, patterns: [], decorations: [], ext: {} };
 }
 export function createDecoration(catalogId = null) {
   return { iid: newId('d'), catalogId };
@@ -73,6 +84,13 @@ export function validateOutfit(raw) {
     for (const d of g.decorations || []) seen(d && d.iid, '装飾');
   }
   for (const r of raw.layering || []) if (!isObj(r) || !r.over || !r.under) errors.push('重ね着の関係が不正です');
+  if (raw.accessories !== undefined && !Array.isArray(raw.accessories)) errors.push('小物の一覧が配列ではありません');
+  for (const a of raw.accessories || []) {
+    if (!isObj(a) || !isObj(a.values) || typeof a.category !== 'string') { errors.push('小物の形式が不正です'); continue; }
+    seen(a.iid, '小物');
+    if (![null, undefined, 'both', 'left', 'right'].includes(a.side)) errors.push('小物の左右の値が不正です: ' + a.side);
+    for (const d of a.decorations || []) seen(d && d.iid, '装飾');
+  }
   const checkColor = (c) => { if (c && c.hex !== undefined && !HEX.test(c.hex)) errors.push('HEXの形式が不正です: ' + c.hex); };
   for (const role of PALETTE_ROLES) checkColor(raw.palette && raw.palette[role]);
   return errors.length ? { ok: false, errors } : { ok: true, errors: [] };

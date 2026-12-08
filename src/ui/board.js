@@ -1,7 +1,8 @@
 /* 裁断台：衣装カード・待ち針（未設定の部位）・札（設定済みの部位）・衣装直下の装飾 */
 import { h, button } from './dom.js';
-import { catalog, getGarment, getPartType, partTypesFor, getDecoration, getLocation, getArrangement, getMaterial, getFit, getLength } from '../catalog/index.js';
-import { resolveColor, resolveMaterial, effectiveLayer } from '../model/resolve.js';
+import { catalog, getGarment, getPartType, getAccessoryType, partTypesFor, getDecoration, getLocation, getArrangement, getMaterial, getFit, getLength } from '../catalog/index.js';
+import { resolveColor, resolveMaterial, effectiveLayer, accessoryValues } from '../model/resolve.js';
+import { activeWarnings, keptWarnings } from '../model/warnings.js';
 import { partSummaryJa } from '../gen/compose.js';
 import * as O from '../model/ops.js';
 import { swatchStyle } from './widgets.js';
@@ -62,13 +63,17 @@ function garmentCard(app, g, gi, total) {
   const entry = getGarment(g.catalogId);
   const folded = !!app.ui.folded[g.iid];
   const { layer, confirmed } = effectiveLayer(g);
+  const gIds = new Set([g.iid, ...g.parts.map((p) => p.iid), ...g.decorations.map((d) => d.iid)]);
+  const gw = activeWarnings(o).filter((w) => w.targets.some((t) => gIds.has(t)));
   const c = colorInfo(app, g, g.color);
   const mat = resolveMaterial(g, g.material);
   const name = entry ? entry.labelJa : '（不明な衣装）';
   const head = h('div', { class: 'g-head' },
     h('span', { class: 'g-no', text: `衣装 ${gi + 1}` }),
     h('h2', { class: 'g-name' }, name, entry && entry.ensemble ? h('span', { class: 'layer', text: 'セット衣装' }) : null,
-      layer ? h('span', { class: 'layer', title: confirmed ? '確定した層' : 'カタログ既定の層', text: layer.labelJa + (confirmed ? '' : '（既定）') }) : null),
+      layer ? h('span', { class: 'layer', title: confirmed ? '確定した層' : 'カタログ既定の層', text: layer.labelJa + (confirmed ? '' : '（既定）') }) : null,
+      ...o.layering.filter((r) => r.over === g.iid).map((r) => { const u = o.garments.find((x) => x.iid === r.under); return u ? h('span', { class: 'layer layer--rel', text: `${(getGarment(u.catalogId) || {}).labelJa}の上` }) : null; })),
+    gw.length ? button(`確認 ${gw.length}`, () => app.openEditor({ kind: 'warnings' }, `card:${g.iid}:warn`), { class: 'g-warn', 'data-k': `card:${g.iid}:warn`, 'aria-label': `${name}の確認事項 ${gw.length}件を見る` }) : null,
     button(folded ? 'ひらく' : 'たたむ', () => app.setUi({ folded: { ...app.ui.folded, [g.iid]: !folded } }),
       { class: 'g-fold', 'aria-expanded': String(!folded), 'aria-controls': 'body-' + g.iid, 'data-k': `card:${g.iid}:fold`, 'aria-label': `${name}を${folded ? 'ひらく' : 'たたむ'}` }),
     button('⋯', () => app.openEditor({ kind: 'menu', gIid: g.iid }, `card:${g.iid}:menu`),
@@ -142,7 +147,7 @@ function garmentCard(app, g, gi, total) {
       button('確認する', () => app.openEditor({ kind: 'dormant', gIid: g.iid }, `card:${g.iid}:dormant`), { class: 'btn btn--sm', 'data-k': `card:${g.iid}:dormant` })));
   }
   card.appendChild(body);
-  void o; void total;
+  void total;
   return card;
 }
 
@@ -155,15 +160,52 @@ function paletteStrip(app) {
   () => app.openEditor({ kind: 'palette', draft: clone(pal) }, 'board:palette'), { class: 'palette-strip', 'data-k': 'board:palette', 'aria-label': 'セットの配色を編集' });
 }
 
+/* 小物の札 */
+function accessoryTag(app, a) {
+  const o = app.store.get();
+  const t = getAccessoryType(a.category);
+  const v = accessoryValues(a);
+  const g = a.attachedTo ? o.garments.find((x) => x.iid === a.attachedTo) : null;
+  const c = colorInfo(app, g, a.color);
+  const sideJa = { both: '', left: '左', right: '右' }[a.side] || '';
+  const values = v.active.filter((e) => e.axis.role !== 'position').map((e) => e.opt.labelJa);
+  const where = [sideJa, ...v.active.filter((e) => e.axis.role === 'position').map((e) => e.opt.labelJa), g ? `${(getGarment(g.catalogId) || {}).labelJa}に取り付け` : ''].filter(Boolean).join('・');
+  const decos = a.decorations || [];
+  const k = 'acc:' + a.iid;
+  return button([
+    h('em', { text: t ? t.labelJa : a.category }),
+    h('b', { text: values.join('・') || '種類は未設定' }),
+    c || where ? h('span', { class: 'tag-meta' }, c ? [dot(c.hex), c.name] : null, where ? (c ? '／' : '') + where : null) : null,
+    decos.length ? h('span', { class: 'tag-deco', text: `装飾 ${decos.length}：${decos.slice(0, 2).map((d) => decoLabel(d).name).join('、')}${decos.length > 2 ? ' ほか' : ''}` }) : null
+  ], () => app.openEditor({ kind: 'acc', draft: clone(a), isNew: false }, k), {
+    class: 'tag tag--acc', 'data-k': k, 'aria-label': `小物：${t ? t.labelJa : ''} ${values.join('・')}${where ? '（' + where + '）' : ''}。編集する`
+  });
+}
+function accessoryTray(app) {
+  const o = app.store.get();
+  const accs = o.accessories || [];
+  return h('section', { class: 'tray', 'aria-label': '小物' },
+    h('div', { class: 'g-head' }, h('h2', { class: 'g-name', text: `小物${accs.length ? `（${accs.length}）` : ''}` })),
+    h('div', { class: 'tray-items' }, ...accs.map((a) => accessoryTag(app, a)),
+      button([h('span', { class: 'pin-plus', 'aria-hidden': 'true', text: '＋' }), h('span', { text: '小物を追加' })],
+        () => app.openEditor({ kind: 'accpick' }, 'board:addacc'), { class: 'pin pin--wide', 'data-k': 'board:addacc', 'aria-label': '小物を追加' })));
+}
+
 export function renderBoard(app) {
   const o = app.store.get();
+  const act = activeWarnings(o), kept = keptWarnings(o);
   return [
     h('h1', { class: 'visually-hidden', tabindex: '-1', text: '裁断台' }),
     paletteStrip(app),
+    o.garments.length > 1 || act.length || kept.length ? h('div', { class: 'board-tools' },
+      o.garments.length > 1 ? button(`重ね着の確認（${o.layering.length}）`, () => app.openEditor({ kind: 'layerall' }, 'board:layers'), { class: 'btn tool-btn', 'data-k': 'board:layers' }) : null,
+      act.length || kept.length ? button(act.length ? `確認事項 ${act.length}件` : '確認事項なし（維持中あり）', () => app.openEditor({ kind: 'warnings' }, 'board:warn'),
+        { class: 'btn tool-btn' + (act.some((w) => w.severity === 'warning') ? ' tool-btn--warn' : ''), 'data-k': 'board:warn' }) : null) : null,
     o.garments.length ? null : h('p', { class: 'empty', text: 'まだ衣装がありません。下の「＋ 衣装を追加」からベースを選んでください。' }),
     ...o.garments.map((g, i) => garmentCard(app, g, i, o.garments.length)),
     h('div', { class: 'set-actions' },
-      button([h('span', { class: 'pin-plus', 'aria-hidden': 'true', text: '＋' }), '衣装を追加'], () => app.go('pick', { pick: { query: '', group: null, style: null, mode: 'add' } }), { class: 'btn btn--add', 'data-k': 'board:add' }))
+      button([h('span', { class: 'pin-plus', 'aria-hidden': 'true', text: '＋' }), '衣装を追加'], () => app.go('pick', { pick: { query: '', group: null, style: null, mode: 'add' } }), { class: 'btn btn--add', 'data-k': 'board:add' })),
+    accessoryTray(app)
   ];
 }
 
@@ -186,7 +228,18 @@ export function renderOutline(app) {
         button('↑', () => app.commit((x) => O.moveGarment(x, g.iid, -1), '並び順を変更'), { class: 'mv', 'aria-label': `${e ? e.labelJa : ''}を上へ`, disabled: i === 0, 'data-k': `ol:${g.iid}:up` }),
         button('↓', () => app.commit((x) => O.moveGarment(x, g.iid, 1), '並び順を変更'), { class: 'mv', 'aria-label': `${e ? e.labelJa : ''}を下へ`, disabled: i === o.garments.length - 1, 'data-k': `ol:${g.iid}:down` }));
     })),
-    button('＋ 衣装を追加', () => app.go('pick', { pick: { query: '', group: null, style: null, mode: 'add' } }), { class: 'btn btn--add', 'data-k': 'ol:add' })
+    button('＋ 衣装を追加', () => app.go('pick', { pick: { query: '', group: null, style: null, mode: 'add' } }), { class: 'btn btn--add', 'data-k': 'ol:add' }),
+    h('h2', { class: 'outline-title outline-title--gap', text: '小物' }),
+    (o.accessories || []).length ? h('ol', { class: 'ol' }, o.accessories.map((a, i) => {
+      const t = getAccessoryType(a.category);
+      const v = accessoryValues(a).active.find((e) => e.axis.role === 'noun');
+      return h('li', {},
+        button([h('span', { text: v ? v.opt.labelJa : t ? t.labelJa : '小物' }), h('small', { text: t ? t.labelJa : '' })],
+          () => app.openEditor({ kind: 'acc', draft: clone(a), isNew: false }, `ola:${a.iid}`), { class: 'ol-item', 'data-k': `ola:${a.iid}` }),
+        button('↑', () => app.commit((x) => O.moveAccessory(x, a.iid, -1), '並び順を変更'), { class: 'mv', 'aria-label': '上へ', disabled: i === 0, 'data-k': `ola:${a.iid}:up` }),
+        button('↓', () => app.commit((x) => O.moveAccessory(x, a.iid, 1), '並び順を変更'), { class: 'mv', 'aria-label': '下へ', disabled: i === o.accessories.length - 1, 'data-k': `ola:${a.iid}:down` }));
+    })) : h('p', { class: 'field-note', text: 'まだありません。' }),
+    button('＋ 小物を追加', () => app.openEditor({ kind: 'accpick' }, 'ol:addacc'), { class: 'btn btn--add', 'data-k': 'ol:addacc' })
   ];
 }
 export { getMaterial };

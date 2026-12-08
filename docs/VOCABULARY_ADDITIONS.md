@@ -662,3 +662,548 @@
 | `parts.cover_up/long_sleeved_cardigan` | 「カーディガン」＋袖で表す |
 | `parts.cover_up/full_back_cape`<br>`parts.cover_up/shoulder_cape` | 「ケープ」＋丈で表す |
 | `parts.cover_up/neck_scarf`<br>`parts.cover_up/sheer_cover_up`<br>`parts.cover_up/sheer_robe` | 小物・水着用の羽織りとしてPhase 2で検討 |
+
+## 小物（Phase 2）
+
+小物の種類は **18件**、編集軸の値は延べ **422件**（旧語彙 59件、新規 363件。宝石のように複数の種類で共有する値は種類ごとに数えている）。
+
+| 種類 | 分類 | 左右 | 色 | 素材 | 取り付け | 軸 |
+|---|---|---|---|---|---|---|
+| `cb_acc_headwear` 帽子・頭飾り | 頭・顔 | — | 色 | 可 | — | 種類・つば・かぶり方 |
+| `cb_acc_hair` 髪飾り・髪留め | 頭・顔 | 片方 | 色＋宝石の色 | 可 | — | 種類・宝石・付ける位置 |
+| `cb_acc_mask` 仮面・マスク | 頭・顔 | — | 色 | 可 | — | 種類・着け方 |
+| `cb_acc_eyewear` 眼鏡・モノクル | 頭・顔 | 片方 | 色＋レンズの色 | 可 | — | 種類・フレームの形・掛け方 |
+| `cb_acc_necklace` ネックレス・チョーカー | 首・胸元 | — | 金属色＋宝石の色 | 可 | — | 種類・長さ・宝石 |
+| `cb_acc_tie` ネクタイ・リボンタイ | 首・胸元 | — | 色 | 可 | — | 種類・結び方 |
+| `cb_acc_scarf` スカーフ・ストール | 首・胸元 | — | 色 | 可 | — | 種類・巻き方 |
+| `cb_acc_brooch` ブローチ・チャーム・房飾り | 首・胸元 | — | 金属色＋宝石の色 | 可 | pinned to the {where} | 種類・宝石 |
+| `cb_acc_gloves` 手袋・アームカバー | 手・腕 | 左右一組 | 色 | 軸で指定 | — | 種類・長さ・指先・素材 |
+| `cb_acc_ring` 指輪 | 手・腕 | 片方 | 金属色＋宝石の色 | 可 | — | 形状・宝石・指 |
+| `cb_acc_bracelet` 腕輪・アームレット | 手・腕 | 片方 | 金属色＋宝石の色 | 可 | — | 種類・宝石・位置 |
+| `cb_acc_watch` 時計 | 手・腕 | 片方 | 金属色 | 可 | — | 種類・文字盤・着け方 |
+| `cb_acc_belt` ベルト | 腰・身体 | — | 色 | 可 | over the {where} | 種類・幅・バックル・締める位置 |
+| `cb_acc_body` 身体装身具 | 腰・身体 | 片方 | 金属色＋宝石の色 | 可 | — | 種類・宝石・位置 |
+| `cb_acc_earrings` 耳飾り | 頭・顔 | 左右一組 | 金属色＋宝石の色 | 可 | — | 種類・大きさ・宝石 |
+| `cb_acc_shoes` 靴 | 脚・足元 | 左右一組 | 色 | 可 | — | 種類・丈・ヒール・つま先・開閉 |
+| `cb_acc_legwear` レッグウェア | 脚・足元 | 左右一組 | 色 | 可 | — | 種類 |
+| `cb_acc_bag` バッグ | 持ち物 | — | 色 | 可 | — | 種類・形状・持ち方 |
+
+### 帽子・頭飾り（`cb_acc_headwear`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_hat_beret` | ベレー帽 | beret |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_cloche` | クロッシュ | cloche hat |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_boater` | カンカン帽 | straw boater hat |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_top` | シルクハット | top hat |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_bowler` | 山高帽 | bowler hat |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_fedora` | 中折れ帽 | fedora |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_newsboy` | キャスケット | newsboy cap |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_wide` | 女優帽・つば広帽 | wide-brimmed hat |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_mini` | ミニハット | small tilted hat |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_beanie` | ニット帽 | knit beanie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_headdress` | ヘッドドレス | lace headdress |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_veil` | ヴェール | veil |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_tiara` | ティアラ | tiara |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hat_headband` | カチューシャ | headband |  | 新規 |
+| 種類 | 形状（名詞句） | `bonnet` | ボンネット | bonnet |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `oversized_bonnet` | 大きなボンネット | an oversized bonnet |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `circlet` | サークレット | circlet |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `tall_crown` | 背の高い冠 | a tall crown |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `flower_crown` | 花冠 | flower crown |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `hood` | フード | hood |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `officer_cap` | 将校帽 | officer cap |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `tricorn_hat` | 三角帽 | tricorn hat |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `witch_hat` | 魔女帽 | wide-brimmed pointed witch hat |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `elf_cap` | エルフ帽 | pointed elf cap |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `santa_hat` | サンタ帽 | fur-trimmed santa hat |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `hachimaki` | 鉢巻 | hachimaki headband |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `animal_ear_headband` | 動物耳カチューシャ | plush animal-ear headband |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `bunny_ear_headband` | うさ耳カチューシャ | rabbit-ear headband |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `cat_ear_beanie` | 猫耳ニット帽 | cat-ear knit beanie |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `bear_ear_beret` | クマ耳ベレー | bear-ear beret |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `reindeer_antler_headband` | トナカイ角カチューシャ | reindeer-antler headband |  | 旧 parts.headwear |
+| つば | 後置句 | `cb_brim_none` | つばなし |  | suffix: without a brim | 新規 |
+| つば | 後置句 | `cb_brim_narrow` | 狭いつば |  | suffix: with a narrow brim | 新規 |
+| つば | 後置句 | `cb_brim_wide` | 広いつば |  | suffix: with a wide brim | 新規 |
+| つば | 後置句 | `cb_brim_floppy` | 波打つ柔らかなつば |  | suffix: with a floppy brim | 新規 |
+| つば | 後置句 | `cb_brim_upturned` | 反り返ったつば |  | suffix: with an upturned brim | 新規 |
+| かぶり方 | 位置 | `cb_hwear_tilted` | 傾けて |  | at: tilted to one side | 新規 |
+| かぶり方 | 位置 | `cb_hwear_back` | 後ろ寄りに |  | at: worn toward the back of the head | 新規 |
+| かぶり方 | 位置 | `cb_hwear_low` | 目深に |  | at: pulled low over the eyes | 新規 |
+
+### 髪飾り・髪留め（`cb_acc_hair`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_hair_ribbon` | リボン | hair ribbon |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_bow` | 大きなリボン | large hair bow |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_pin` | ヘアピン | hairpin |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_barrette` | バレッタ | barrette |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_clip` | ヘアクリップ | hair clip |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_comb` | コーム・櫛 | decorative hair comb |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_kanzashi` | 簪 | kanzashi hairpin |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_stick` | かんざし（一本挿し） | hair stick |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_flower` | 花の髪飾り | flower hairpin |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_scrunchie` | シュシュ | scrunchie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_tie` | ヘアゴム | hair tie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_cord` | 組紐・装飾紐 | braided hair cord |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_tassel` | 房飾り | tassel hair ornament |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_chain` | ヘアチェーン | hair chain |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_beads` | ビーズの髪飾り | beaded hair ornament |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_hair_feather` | 羽根飾り | feather hair ornament |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_pearl` | 真珠 | pearl |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_diamond` | ダイヤモンド | diamond |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_ruby` | ルビー | ruby |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_sapphire` | サファイア | sapphire |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_emerald` | エメラルド | emerald |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amethyst` | アメジスト | amethyst |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_topaz` | トパーズ | topaz |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_garnet` | ガーネット | garnet |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_opal` | オパール | opal |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_moonstone` | ムーンストーン | moonstone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_jade` | 翡翠 | jade stone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_onyx` | オニキス | onyx |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_turquoise` | ターコイズ | turquoise |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amber` | 琥珀 | amber |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_coral` | 珊瑚 | coral bead |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_crystal` | 水晶・クリスタル | crystal |  | 新規 |
+| 付ける位置 | 位置 | `cb_hpos_top` | 頭頂 |  | at: on top of the head | 新規 |
+| 付ける位置 | 位置 | `cb_hpos_side` | 横（こめかみ） |  | at: on the {side}side of the head | 新規 |
+| 付ける位置 | 位置 | `cb_hpos_back` | 後頭部 |  | at: at the back of the head | 新規 |
+| 付ける位置 | 位置 | `cb_hpos_bun` | まとめ髪 |  | at: in the hair bun | 新規 |
+| 付ける位置 | 位置 | `cb_hpos_ponytail` | 結び目 |  | at: at the base of the ponytail | 新規 |
+| 付ける位置 | 位置 | `cb_hpos_braid` | 三つ編みの先 |  | at: at the end of the braid | 新規 |
+| 付ける位置 | 位置 | `cb_hpos_bangs` | 前髪 |  | at: pinning back the bangs | 新規 |
+
+### 仮面・マスク（`cb_acc_mask`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `masquerade_mask` | 舞踏会の目元仮面 | a masquerade eye mask |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `venetian_full_face_mask` | ヴェネツィアの全面仮面 | full-face Venetian bauta mask |  | 旧 parts.headwear |
+| 種類 | 形状（名詞句） | `cb_mask_half` | 顔の半分を覆う仮面 | half-face mask |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_mask_fox` | 狐面 | Japanese fox mask |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_mask_plague` | 嘴の仮面 | plague doctor mask |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_mask_veil` | 口元のヴェール | sheer face veil |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_mask_cloth` | 布マスク | cloth face mask |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_mask_gas` | ガスマスク | gas mask |  | 新規 |
+| 着け方 | 位置 | `cb_mwear_on` | 顔に着ける |  | at: worn over the face | 新規 |
+| 着け方 | 位置 | `cb_mwear_side` | 頭の横に掛ける |  | at: worn on the side of the head | 新規 |
+| 着け方 | 位置 | `cb_mwear_up` | 頭の上に上げる |  | at: pushed up onto the head | 新規 |
+
+### 眼鏡・モノクル（`cb_acc_eyewear`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_eye_glasses` | 眼鏡 | glasses |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_eye_sunglasses` | サングラス | sunglasses |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_eye_monocle` | モノクル | monocle |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_eye_pince` | 鼻眼鏡 | pince-nez |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_eye_goggles` | ゴーグル | goggles |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_eye_visor` | バイザー | visor |  | 新規 |
+| フレームの形 | 修飾語 | `cb_frame_round` | 丸 |  | mod: round | 新規 |
+| フレームの形 | 修飾語 | `cb_frame_oval` | 楕円 |  | mod: oval | 新規 |
+| フレームの形 | 修飾語 | `cb_frame_square` | 四角 |  | mod: square | 新規 |
+| フレームの形 | 修飾語 | `cb_frame_cat` | キャットアイ |  | mod: cat-eye | 新規 |
+| フレームの形 | 修飾語 | `cb_frame_half` | ハーフリム |  | mod: half-rim | 新規 |
+| フレームの形 | 修飾語 | `cb_frame_rimless` | ふちなし |  | mod: rimless | 新規 |
+| 掛け方 | 位置 | `cb_ewear_on` | 目に掛ける |  | at: worn over the eyes | 新規 |
+| 掛け方 | 位置 | `cb_ewear_head` | 頭に上げる |  | at: pushed up on the head | 新規 |
+| 掛け方 | 位置 | `cb_ewear_chain` | チェーンで下げる |  | at: hanging from a chain | 新規 |
+
+### ネックレス・チョーカー（`cb_acc_necklace`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_neck_choker` | チョーカー | choker |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_ribbon_choker` | リボンのチョーカー | ribbon choker |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_pendant` | ペンダント | pendant necklace |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_chain` | チェーン | chain necklace |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_pearl` | パールの連 | pearl strand necklace |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_locket` | ロケット | locket necklace |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_collar` | 襟型ネックレス | collar necklace |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_bib` | ビブネックレス | bib necklace |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_beads` | ビーズの連 | beaded necklace |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_cord` | 紐のネックレス | cord necklace |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_torc` | トルク（首環） | torc |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_neck_layered` | 重ね付けのチェーン | layered chain necklaces |  | 新規 |
+| 長さ | 修飾語 | `cb_nlen_short` | 首に沿う |  | mod: close-fitting | 新規 |
+| 長さ | 修飾語 | `cb_nlen_collarbone` | 鎖骨まで |  | mod: collarbone-length | 新規 |
+| 長さ | 修飾語 | `cb_nlen_chest` | 胸元まで |  | mod: chest-length | 新規 |
+| 長さ | 修飾語 | `cb_nlen_long` | 長い |  | mod: long | 新規 |
+| 宝石 | 宝石 | `cb_gem_pearl` | 真珠 | pearl |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_diamond` | ダイヤモンド | diamond |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_ruby` | ルビー | ruby |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_sapphire` | サファイア | sapphire |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_emerald` | エメラルド | emerald |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amethyst` | アメジスト | amethyst |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_topaz` | トパーズ | topaz |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_garnet` | ガーネット | garnet |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_opal` | オパール | opal |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_moonstone` | ムーンストーン | moonstone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_jade` | 翡翠 | jade stone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_onyx` | オニキス | onyx |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_turquoise` | ターコイズ | turquoise |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amber` | 琥珀 | amber |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_coral` | 珊瑚 | coral bead |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_crystal` | 水晶・クリスタル | crystal |  | 新規 |
+
+### ネクタイ・リボンタイ（`cb_acc_tie`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_tie_necktie` | ネクタイ | necktie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_skinny` | 細いネクタイ | skinny tie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_bow` | 蝶ネクタイ | bow tie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_ribbon` | リボンタイ | ribbon tie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_sailor` | セーラースカーフ | sailor neckerchief tie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_cravat` | クラバット | cravat |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_ascot` | アスコットタイ | ascot tie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_jabot` | ジャボ | lace jabot |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_bolo` | ループタイ | bolo tie |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_tie_string` | 紐タイ | string tie |  | 新規 |
+| 結び方 | 修飾語 | `cb_knot_neat` | きちんと |  | mod: neatly knotted | 新規 |
+| 結び方 | 修飾語 | `cb_knot_loose` | ゆるめて |  | mod: loosened | 新規 |
+| 結び方 | 修飾語 | `cb_knot_untied` | ほどいて |  | mod: untied | 新規 |
+
+### スカーフ・ストール（`cb_acc_scarf`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `neck_scarf` | 首のスカーフ | scarf |  | 旧 parts.cover_up |
+| 種類 | 形状（名詞句） | `cb_scarf_neckerchief` | ネッカチーフ | neckerchief |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_scarf_stole` | ストール | stole |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_scarf_shawl` | ショール | shawl |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_scarf_muffler` | マフラー | knit muffler |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_scarf_fur` | ファーの襟巻き | fur stole |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_scarf_bandana` | バンダナ | bandana |  | 新規 |
+| 巻き方 | 位置 | `cb_swear_neck` | 首に巻く |  | at: wrapped around the neck | 新規 |
+| 巻き方 | 位置 | `cb_swear_shoulder` | 肩に掛ける |  | at: draped over the shoulders | 新規 |
+| 巻き方 | 位置 | `cb_swear_side` | 横で結ぶ |  | at: tied at the side of the neck | 新規 |
+| 巻き方 | 位置 | `cb_swear_loose` | ゆるく垂らす |  | at: hanging loosely | 新規 |
+
+### ブローチ・チャーム・房飾り（`cb_acc_brooch`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_brooch_brooch` | ブローチ | brooch |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_cameo` | カメオ | cameo brooch |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_pin` | ピンバッジ | pin badge |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_corsage` | コサージュ | corsage |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_ribbon` | リボンブローチ | ribbon brooch |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_chain` | 飾り鎖 | lapel chain |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_charm` | チャーム | charm |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_tassel` | 房飾り | tassel ornament |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_netsuke` | 根付 | netsuke charm |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brooch_cord` | 組紐の飾り | braided cord ornament |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_pearl` | 真珠 | pearl |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_diamond` | ダイヤモンド | diamond |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_ruby` | ルビー | ruby |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_sapphire` | サファイア | sapphire |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_emerald` | エメラルド | emerald |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amethyst` | アメジスト | amethyst |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_topaz` | トパーズ | topaz |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_garnet` | ガーネット | garnet |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_opal` | オパール | opal |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_moonstone` | ムーンストーン | moonstone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_jade` | 翡翠 | jade stone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_onyx` | オニキス | onyx |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_turquoise` | ターコイズ | turquoise |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amber` | 琥珀 | amber |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_coral` | 珊瑚 | coral bead |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_crystal` | 水晶・クリスタル | crystal |  | 新規 |
+
+### 手袋・アームカバー（`cb_acc_gloves`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `hand_gloves` | 手袋 | gloves |  | 旧 parts.handwear.type |
+| 種類 | 形状（名詞句） | `hand_gauntlets` | ガントレット | gauntlets |  | 旧 parts.handwear.type |
+| 種類 | 形状（名詞句） | `hand_mittens` | ミトン | mittens |  | 旧 parts.handwear.type |
+| 種類 | 形状（名詞句） | `hand_arm_warmers` | アームウォーマー | arm warmers |  | 旧 parts.handwear.type |
+| 種類 | 形状（名詞句） | `hand_arm_covers` | アームカバー | arm covers |  | 旧 parts.handwear.type |
+| 長さ | 修飾語 | `wrist_length` | 手首丈 | wrist-length | mod: wrist-length | 旧 parts.handwear.length |
+| 長さ | 修飾語 | `forearm_length` | 前腕丈 | forearm-length | mod: forearm-length | 旧 parts.handwear.length |
+| 長さ | 修飾語 | `elbow_length` | 肘丈 | elbow-length | mod: elbow-length | 旧 parts.handwear.length |
+| 長さ | 修飾語 | `opera_length` | 二の腕丈（オペラ） | opera-length | mod: opera-length | 旧 parts.handwear.length |
+| 指先※ | 修飾語 | `full_fingered` | 指まで覆う | full-fingered | mod: full-fingered | 旧 parts.handwear.fingertips |
+| 指先※ | 修飾語 | `fingerless` | 指なし | fingerless | mod: fingerless | 旧 parts.handwear.fingertips |
+| 指先※ | 修飾語 | `open_finger` | 指先だけ開く | open-finger | mod: open-finger | 旧 parts.handwear.fingertips |
+| 素材 | 修飾語 | `lace_hand` | レース | lace | mod: lace | 旧 parts.handwear.material |
+| 素材 | 修飾語 | `leather_hand` | 革 | leather | mod: leather | 旧 parts.handwear.material |
+| 素材 | 修飾語 | `satin_hand` | サテン | satin | mod: satin | 旧 parts.handwear.material |
+| 素材 | 修飾語 | `sheer_hand` | 透ける生地 | sheer fabric | mod: sheer | 旧 parts.handwear.material |
+| 素材 | 修飾語 | `cotton_hand` | 綿 | cotton | mod: cotton | 旧 parts.handwear.material |
+| 素材 | 修飾語 | `knit_hand` | ニット | knit | mod: knit | 旧 parts.handwear.material |
+| 素材 | 修飾語 | `metal_hand` | 金属 | metal | mod: metal | 旧 parts.handwear.material |
+
+### 指輪（`cb_acc_ring`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 形状 | 形状（名詞句） | `cb_ring_band` | シンプルな輪 | band ring |  | 新規 |
+| 形状 | 形状（名詞句） | `cb_ring_signet` | 印台 | signet ring |  | 新規 |
+| 形状 | 形状（名詞句） | `cb_ring_solitaire` | 一粒石 | solitaire ring |  | 新規 |
+| 形状 | 形状（名詞句） | `cb_ring_cocktail` | 大ぶりの石 | cocktail ring |  | 新規 |
+| 形状 | 形状（名詞句） | `cb_ring_stacked` | 重ね付け | stacked rings |  | 新規 |
+| 形状 | 形状（名詞句） | `cb_ring_claw` | 爪の指輪 | claw ring |  | 新規 |
+| 形状 | 形状（名詞句） | `cb_ring_snake` | 蛇の指輪 | snake ring |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_pearl` | 真珠 | pearl |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_diamond` | ダイヤモンド | diamond |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_ruby` | ルビー | ruby |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_sapphire` | サファイア | sapphire |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_emerald` | エメラルド | emerald |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amethyst` | アメジスト | amethyst |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_topaz` | トパーズ | topaz |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_garnet` | ガーネット | garnet |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_opal` | オパール | opal |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_moonstone` | ムーンストーン | moonstone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_jade` | 翡翠 | jade stone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_onyx` | オニキス | onyx |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_turquoise` | ターコイズ | turquoise |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amber` | 琥珀 | amber |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_coral` | 珊瑚 | coral bead |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_crystal` | 水晶・クリスタル | crystal |  | 新規 |
+| 指 | 位置 | `cb_finger_thumb` | 親指 |  | at: on the {side}thumb | 新規 |
+| 指 | 位置 | `cb_finger_index` | 人差し指 |  | at: on the {side}index finger | 新規 |
+| 指 | 位置 | `cb_finger_middle` | 中指 |  | at: on the {side}middle finger | 新規 |
+| 指 | 位置 | `cb_finger_ring` | 薬指 |  | at: on the {side}ring finger | 新規 |
+| 指 | 位置 | `cb_finger_little` | 小指 |  | at: on the {side}little finger | 新規 |
+
+### 腕輪・アームレット（`cb_acc_bracelet`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_brace_chain` | チェーンブレスレット | chain bracelet |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brace_bangle` | バングル | bangle |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brace_cuff` | カフ | cuff bracelet |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brace_charm` | チャームブレスレット | charm bracelet |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brace_beads` | 数珠・ビーズ | beaded bracelet |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brace_cord` | 組紐のブレスレット | braided cord bracelet |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brace_armlet` | アームレット | armlet |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_brace_wrist_ribbon` | 手首のリボン | wrist ribbon |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_pearl` | 真珠 | pearl |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_diamond` | ダイヤモンド | diamond |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_ruby` | ルビー | ruby |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_sapphire` | サファイア | sapphire |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_emerald` | エメラルド | emerald |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amethyst` | アメジスト | amethyst |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_topaz` | トパーズ | topaz |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_garnet` | ガーネット | garnet |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_opal` | オパール | opal |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_moonstone` | ムーンストーン | moonstone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_jade` | 翡翠 | jade stone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_onyx` | オニキス | onyx |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_turquoise` | ターコイズ | turquoise |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amber` | 琥珀 | amber |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_coral` | 珊瑚 | coral bead |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_crystal` | 水晶・クリスタル | crystal |  | 新規 |
+| 位置 | 位置 | `cb_bpos_wrist` | 手首 |  | at: on the {side}wrist | 新規 |
+| 位置 | 位置 | `cb_bpos_forearm` | 前腕 |  | at: on the {side}forearm | 新規 |
+| 位置 | 位置 | `cb_bpos_upper` | 二の腕 |  | at: on the {side}upper arm | 新規 |
+
+### 時計（`cb_acc_watch`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_watch_wrist` | 腕時計 | wristwatch |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_watch_pocket` | 懐中時計 | pocket watch |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_watch_pendant` | ペンダント時計 | pendant watch |  | 新規 |
+| 文字盤 | 修飾語 | `cb_face_round` | 丸 |  | mod: round-faced | 新規 |
+| 文字盤 | 修飾語 | `cb_face_square` | 四角 |  | mod: square-faced | 新規 |
+| 着け方 | 位置 | `cb_wpos_wrist` | 手首 |  | at: on the {side}wrist | 新規 |
+| 着け方 | 位置 | `cb_wpos_chain` | 鎖で下げる |  | at: on a watch chain | 新規 |
+| 着け方 | 位置 | `cb_wpos_hand` | 手に持つ |  | at: held in hand | 新規 |
+| 着け方 | 位置 | `cb_wpos_neck` | 首から下げる |  | at: hanging from the neck | 新規 |
+
+### ベルト（`cb_acc_belt`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_belt_plain` | ベルト | belt |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_belt_corset` | コルセットベルト | corset belt |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_belt_obi` | 帯風ベルト | obi-style belt |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_belt_sash` | サッシュベルト | sash belt |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_belt_harness` | ハーネスベルト | harness belt |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_belt_pouch` | ポーチ付きベルト | belt with pouches |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_belt_sword` | 剣帯 | sword belt |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_belt_cartridge` | 弾帯 | bandolier belt |  | 新規 |
+| 種類 | 形状（名詞句） | `chain_belt` | チェーンベルト | chain belt |  | 旧 parts.waist |
+| 種類 | 形状（名詞句） | `utility_belt` | ユーティリティベルト | utility belt |  | 旧 parts.waist |
+| 種類 | 形状（名詞句） | `double_belt` | 二重ベルト | double belt |  | 旧 parts.waist |
+| 幅 | 修飾語 | `narrow_belt` | 細いベルト | narrow belt | mod: narrow | 旧 parts.waist |
+| 幅 | 修飾語 | `wide_belt` | 幅広ベルト | wide belt | mod: wide | 旧 parts.waist |
+| バックル | 後置句 | `cb_buckle_square` | 四角 |  | suffix: with a square buckle | 新規 |
+| バックル | 後置句 | `cb_buckle_round` | 丸 |  | suffix: with a round buckle | 新規 |
+| バックル | 後置句 | `cb_buckle_ornate` | 装飾的 |  | suffix: with an ornate buckle | 新規 |
+| バックル | 後置句 | `cb_buckle_double` | 二本ピン |  | suffix: with a double-prong buckle | 新規 |
+| バックル | 後置句 | `cb_buckle_ring` | リング |  | suffix: with a ring buckle | 新規 |
+| バックル | 後置句 | `cb_buckle_none` | なし（結ぶ） |  | suffix: tied without a buckle | 新規 |
+| 締める位置 | 位置 | `cb_beltpos_waist` | ウエスト |  | at: cinched at the waist | 新規 |
+| 締める位置 | 位置 | `cb_beltpos_hip` | 腰骨 |  | at: slung low on the hips | 新規 |
+| 締める位置 | 位置 | `cb_beltpos_high` | 胸下 |  | at: worn high under the bust | 新規 |
+
+### 身体装身具（`cb_acc_body`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_body_anklet` | アンクレット | anklet |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_body_chain` | ボディチェーン | body chain |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_body_waist_chain` | ウエストチェーン | waist chain |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_body_thigh` | 太もものチェーン | thigh chain |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_body_harness` | ハーネス | body harness |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_body_toe_ring` | 足指の指輪 | toe ring |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_body_hand_chain` | ハンドチェーン | hand chain bracelet |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_pearl` | 真珠 | pearl |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_diamond` | ダイヤモンド | diamond |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_ruby` | ルビー | ruby |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_sapphire` | サファイア | sapphire |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_emerald` | エメラルド | emerald |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amethyst` | アメジスト | amethyst |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_topaz` | トパーズ | topaz |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_garnet` | ガーネット | garnet |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_opal` | オパール | opal |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_moonstone` | ムーンストーン | moonstone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_jade` | 翡翠 | jade stone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_onyx` | オニキス | onyx |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_turquoise` | ターコイズ | turquoise |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amber` | 琥珀 | amber |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_coral` | 珊瑚 | coral bead |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_crystal` | 水晶・クリスタル | crystal |  | 新規 |
+| 位置 | 位置 | `cb_bodypos_ankle` | 足首 |  | at: on the {side}ankle | 新規 |
+| 位置 | 位置 | `cb_bodypos_thigh` | 太もも |  | at: around the {side}thigh | 新規 |
+| 位置 | 位置 | `cb_bodypos_waist` | 腰 |  | at: around the waist | 新規 |
+| 位置 | 位置 | `cb_bodypos_torso` | 胴 |  | at: across the torso | 新規 |
+| 位置 | 位置 | `cb_bodypos_hand` | 手の甲 |  | at: on the back of the {side}hand | 新規 |
+
+### 耳飾り（`cb_acc_earrings`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_ear_stud` | スタッド | stud earrings |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_ear_hoop` | フープ | hoop earrings |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_ear_drop` | しずく型 | drop earrings |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_ear_chandelier` | シャンデリア | chandelier earrings |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_ear_tassel` | 房飾り | tassel earrings |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_ear_long_chain` | ロングチェーン | long chain earrings |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_ear_cuff` | イヤーカフ | ear cuffs |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_ear_clip` | クリップ | clip-on earrings |  | 新規 |
+| 大きさ | 修飾語 | `cb_ear_small` | 小ぶり |  | mod: small | 新規 |
+| 大きさ | 修飾語 | `cb_ear_large` | 大ぶり |  | mod: large | 新規 |
+| 宝石 | 宝石 | `cb_gem_pearl` | 真珠 | pearl |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_diamond` | ダイヤモンド | diamond |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_ruby` | ルビー | ruby |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_sapphire` | サファイア | sapphire |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_emerald` | エメラルド | emerald |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amethyst` | アメジスト | amethyst |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_topaz` | トパーズ | topaz |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_garnet` | ガーネット | garnet |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_opal` | オパール | opal |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_moonstone` | ムーンストーン | moonstone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_jade` | 翡翠 | jade stone |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_onyx` | オニキス | onyx |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_turquoise` | ターコイズ | turquoise |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_amber` | 琥珀 | amber |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_coral` | 珊瑚 | coral bead |  | 新規 |
+| 宝石 | 宝石 | `cb_gem_crystal` | 水晶・クリスタル | crystal |  | 新規 |
+
+### 靴（`cb_acc_shoes`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_shoe_boots` | ブーツ | boots |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_ankle_boots` | ショートブーツ | ankle boots |  | 新規 |
+| 種類 | 形状（名詞句） | `knee_high_boots` | ロングブーツ | polished knee-high boots |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `lace_up_boots` | 編み上げブーツ | lace-up boots |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `fur_trimmed_boots` | ファー縁のブーツ | fur-trimmed boots |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `rain_boots` | レインブーツ | rubber rain boots |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `snow_boots` | スノーブーツ | insulated snow boots |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `heeled_pumps` | ヒールパンプス | heeled pumps |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `cb_shoe_loafers` | ローファー | loafers |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_oxfords` | オックスフォード | oxford shoes |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_mary_janes` | ストラップシューズ | Mary Jane shoes |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_sandals` | サンダル | sandals |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_gladiator` | グラディエーター | gladiator sandals |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_platform` | 厚底靴 | platform shoes |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_slippers` | ルームシューズ | slippers |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_zori` | 草履 | zori sandals |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_shoe_tabi` | 足袋 | tabi socks |  | 新規 |
+| 種類 | 形状（名詞句） | `sneakers` | スニーカー | sneakers |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `ballet_slippers` | バレエシューズ | ballet slippers |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `geta` | 下駄 | geta sandals |  | 旧 parts.footwear |
+| 種類 | 形状（名詞句） | `curled_toe_shoes` | 先の反った靴 | curled-toe shoes |  | 旧 parts.footwear |
+| 丈 | 修飾語 | `cb_shaft_ankle` | 足首 |  | mod: ankle-high | 新規 |
+| 丈 | 修飾語 | `cb_shaft_calf` | ふくらはぎ |  | mod: mid-calf | 新規 |
+| 丈 | 修飾語 | `cb_shaft_knee` | 膝下 |  | mod: knee-high | 新規 |
+| 丈 | 修飾語 | `cb_shaft_thigh` | 太もも |  | mod: thigh-high | 新規 |
+| ヒール | 修飾語 | `cb_heel_flat` | フラット |  | mod: flat | 新規 |
+| ヒール | 修飾語 | `cb_heel_low` | 低い |  | mod: low-heeled | 新規 |
+| ヒール | 修飾語 | `cb_heel_block` | 太い |  | mod: block-heeled | 新規 |
+| ヒール | 修飾語 | `cb_heel_high` | 高い |  | mod: high-heeled | 新規 |
+| ヒール | 修飾語 | `cb_heel_stiletto` | ピンヒール |  | mod: stiletto-heeled | 新規 |
+| ヒール | 修飾語 | `cb_heel_platform` | 厚底 |  | mod: platform | 新規 |
+| ヒール | 修飾語 | `cb_heel_wedge` | ウェッジ |  | mod: wedge-heeled | 新規 |
+| つま先 | 修飾語 | `cb_toe_round` | 丸 |  | mod: round-toe | 新規 |
+| つま先 | 修飾語 | `cb_toe_pointed` | 尖った |  | mod: pointed-toe | 新規 |
+| つま先 | 修飾語 | `cb_toe_square` | 四角 |  | mod: square-toe | 新規 |
+| つま先 | 修飾語 | `cb_toe_open` | 開いた |  | mod: open-toe | 新規 |
+| 開閉 | 修飾語 | `cb_fasten_lace` | 紐 |  | mod: lace-up | 新規 |
+| 開閉 | 修飾語 | `cb_fasten_buckle` | バックル |  | mod: buckled | 新規 |
+| 開閉 | 修飾語 | `cb_fasten_strap` | ストラップ |  | mod: strapped | 新規 |
+| 開閉 | 修飾語 | `cb_fasten_zip` | ファスナー |  | mod: zip-up | 新規 |
+| 開閉 | 修飾語 | `cb_fasten_slip` | スリッポン |  | mod: slip-on | 新規 |
+
+### レッグウェア（`cb_acc_legwear`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `thigh_high_stockings` | ニーハイストッキング | thigh-high stockings |  | 旧 parts.legwear |
+| 種類 | 形状（名詞句） | `garter_stockings` | ガーターストッキング | garter stockings |  | 旧 parts.legwear |
+| 種類 | 形状（名詞句） | `sheer_tights` | 薄いタイツ | sheer tights |  | 旧 parts.legwear |
+| 種類 | 形状（名詞句） | `knee_socks` | ハイソックス | knee socks |  | 旧 parts.legwear |
+| 種類 | 形状（名詞句） | `lace_socks` | レースソックス | lace socks |  | 旧 parts.legwear |
+| 種類 | 形状（名詞句） | `cb_leg_tights` | タイツ | opaque tights |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_leg_ankle_socks` | くるぶし丈の靴下 | ankle socks |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_leg_crew_socks` | 靴下 | crew socks |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_leg_over_knee` | オーバーニー | over-the-knee socks |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_leg_fishnet` | 網タイツ | fishnet stockings |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_leg_warmers` | レッグウォーマー | leg warmers |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_leg_garter_belt` | ガーターベルト | garter belt |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_leg_garter` | 脚のガーター | leg garter |  | 新規 |
+
+### バッグ（`cb_acc_bag`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 種類 | 形状（名詞句） | `cb_bag_hand` | ハンドバッグ | handbag |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_shoulder` | ショルダーバッグ | shoulder bag |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_crossbody` | 斜め掛けバッグ | crossbody bag |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_clutch` | クラッチ | clutch bag |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_tote` | トート | tote bag |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_backpack` | リュック | backpack |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_satchel` | サッチェル | satchel |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_drawstring` | 巾着 | drawstring pouch |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_belt_pouch` | ベルトポーチ | belt pouch |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_basket` | かご | basket bag |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_trunk` | トランク | small travel trunk |  | 新規 |
+| 種類 | 形状（名詞句） | `cb_bag_book` | 本型のポーチ | book-shaped pouch |  | 新規 |
+| 形状 | 修飾語 | `cb_bagshape_box` | 箱型 |  | mod: boxy | 新規 |
+| 形状 | 修飾語 | `cb_bagshape_half` | 半月 |  | mod: half-moon | 新規 |
+| 形状 | 修飾語 | `cb_bagshape_round` | 丸 |  | mod: round | 新規 |
+| 形状 | 修飾語 | `cb_bagshape_soft` | 柔らかい |  | mod: slouchy | 新規 |
+| 形状 | 修飾語 | `cb_bagshape_small` | 小ぶり |  | mod: small | 新規 |
+| 持ち方 | 位置 | `cb_carry_hand` | 手に持つ |  | at: held in hand | 新規 |
+| 持ち方 | 位置 | `cb_carry_shoulder` | 肩に掛ける |  | at: carried on the shoulder | 新規 |
+| 持ち方 | 位置 | `cb_carry_cross` | 斜めに掛ける |  | at: worn across the body | 新規 |
+| 持ち方 | 位置 | `cb_carry_back` | 背負う |  | at: worn on the back | 新規 |
+| 持ち方 | 位置 | `cb_carry_hip` | 腰に下げる |  | at: hanging at the hip | 新規 |
+| 持ち方 | 位置 | `cb_carry_arm` | 腕に掛ける |  | at: hooked over the arm | 新規 |
+
+### 小物へ取り込まなかった旧値
+
+| 旧値 | 理由 |
+|---|---|
+| `parts.footwear/barefoot` | 靴ではなく着用状態（素足）。後続で「着こなし」と合わせて扱う |
+| `parts.headwear/no_headwear` | 「なし」を表す値。小物を追加しないことで表す |
+| `parts.waist/leather_belt` | 「ベルト」＋素材（革）で表す |

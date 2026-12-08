@@ -73,6 +73,25 @@ p('## 装飾の位置（新規）', '', '| ID | 日本語名 | 英語 |', '|---|
   ...PT.retiredLegacyOptions.map((x) => `| \`${x.ref}\` | ${x.reasonJa} |`), '',
   '## 単品へ取り込まなかった旧「衣服」', '', '| 旧値 | 理由 |', '|---|---|',
   ...catalog.notPromoted.map((x) => `| ${x.refs.map((r) => '`' + r + '`').join('<br>')} | ${x.reasonJa} |`), '');
+/* 小物（Phase 2） */
+const accGroupJa = Object.fromEntries(catalog.accessoryGroups.map((g) => [g.id, g.labelJa]));
+const accRoleJa = { ...roleJa, position: '位置', gem: '宝石' };
+const accOpts = catalog.accessoryTypes.flatMap((t) => t.axes.flatMap((a) => a.options.map((o) => ({ t, a, o }))));
+const accCb = accOpts.filter((x) => x.o.source === 'cb');
+p('## 小物（Phase 2）', '',
+  `小物の種類は **${catalog.accessoryTypes.length}件**、編集軸の値は延べ **${accOpts.length}件**（旧語彙 ${accOpts.length - accCb.length}件、新規 ${accCb.length}件。宝石のように複数の種類で共有する値は種類ごとに数えている）。`, '',
+  '| 種類 | 分類 | 左右 | 色 | 素材 | 取り付け | 軸 |', '|---|---|---|---|---|---|---|');
+for (const t of catalog.accessoryTypes) p(`| \`${t.id}\` ${t.labelJa} | ${accGroupJa[t.group] || ''} | ${t.side ? (t.side.mode === 'pair' ? '左右一組' : '片方') : '—'} | ${t.color ? (t.color.metal ? '金属色' : '色') : '—'}${t.color2 ? '＋' + (t.color2.labelJa || '2色目') : ''} | ${t.material === false ? '軸で指定' : '可'} | ${t.attach ? esc(t.attach.en) : '—'} | ${t.axes.map((a) => a.labelJa).join('・')} |`);
+p('');
+for (const t of catalog.accessoryTypes) {
+  p(`### ${t.labelJa}（\`${t.id}\`）`, '', '| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |', '|---|---|---|---|---|---|---|');
+  for (const a of t.axes) for (const o of a.options) {
+    const extra = [o.mod && 'mod: ' + o.mod, o.suffix && 'suffix: ' + o.suffix, o.noun && 'noun: ' + o.noun, o.at && 'at: ' + o.at, o.exclusive && '「なし」'].filter(Boolean).join(' / ');
+    p(`| ${a.labelJa}${a.multi ? '（複数）' : ''}${a.showWhen ? '※' : ''} | ${accRoleJa[a.role] || a.role} | \`${o.id}\` | ${esc(o.labelJa)} | ${esc(o.en)} | ${esc(extra)} | ${o.source === 'cb' ? '新規' : '旧 ' + String(o.ref).split('/')[0]} |`);
+  }
+  p('');
+}
+p('### 小物へ取り込まなかった旧値', '', '| 旧値 | 理由 |', '|---|---|', ...catalog.accessoryNotPromoted.map((x) => `| ${x.refs.map((r) => '`' + r + '`').join('<br>')} | ${x.reasonJa} |`), '');
 writeFileSync(new URL('../docs/VOCABULARY_ADDITIONS.md', import.meta.url), L.join('\n'));
-console.log(JSON.stringify({ total, counts, reshaped: reshaped.length, singles: catalog.singleGarments.length, cbGarments: cbGarments.length, ensembles: catalog.ensembles.length }));
+console.log(JSON.stringify({ accTypes: catalog.accessoryTypes.length, accOpts: accOpts.length, accCb: accCb.length, total, counts, reshaped: reshaped.length, singles: catalog.singleGarments.length, cbGarments: cbGarments.length, ensembles: catalog.ensembles.length }));
 void partTypesFor;

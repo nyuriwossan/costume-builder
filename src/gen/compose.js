@@ -5,9 +5,9 @@
  * - 重複除去は同じ対象の中だけ。別の衣装の同じ語（レース等）は消さない。
  * - 未設定の値・休止中の値・未知IDは出力しない（issues に理由を返す）。
  * - 重ね着は、ユーザーが確定した関係（layering）があり、被覆範囲が重なるときだけ書く。一覧の順序は根拠にしない。 */
-import { getGarment, getPartType, getDecoration, getLocation, getArrangement, getPattern, getFit, getLength,
+import { getGarment, getPartType, getAccessoryType, getDecoration, getLocation, getArrangement, getPattern, getFit, getLength,
   getColor, catalog, lengthOptionsFor, isPartTypeAllowed } from '../catalog/index.js';
-import { resolveColor, resolveMaterial, partValues, effectiveLayer } from '../model/resolve.js';
+import { resolveColor, resolveMaterial, partValues, accessoryValues, effectiveLayer } from '../model/resolve.js';
 import { joinAnd, withArticle, withArticleIfCountable, singularizeLastWord, pluralizeLastWord, tidy, capitalize, words, startsWithDeterminer } from './english.js';
 import { PALETTE_ROLES } from '../model/schema.js';
 
@@ -36,7 +36,7 @@ function patternSuffix(ids) {
 const join = (...xs) => xs.filter(Boolean).join(' ');
 
 /* ---------- 装飾 ---------- */
-function decorationPhrase(ctx, garment, deco, { partHead = null, owner = null } = {}) {
+function decorationPhrase(ctx, garment, deco, { partHead = null, owner = null, host = null } = {}) {
   const d = getDecoration(deco.catalogId);
   if (!d) { if (deco.catalogId) ctx.issue('unknown', '未知の装飾ID: ' + deco.catalogId); return null; }
   let name = d.shortPrompt;
@@ -47,9 +47,10 @@ function decorationPhrase(ctx, garment, deco, { partHead = null, owner = null } 
     qtyWord = qty.shortPrompt;
   }
   const size = deco.size && catalog.decorationSizes.find((s) => s.id === deco.size);
-  const color = colorText(resolveColor(ctx.outfit, garment, deco.color), ctx.includeHex);
+  const color = colorText(resolveColor(ctx.outfit, garment, deco.color, { host }), ctx.includeHex);
   if (deco.color && !color) ctx.issue('color', `装飾「${d.labelJa}」の連動先の色が空のため、色を出力していません`);
-  const mat = materialForm(resolveMaterial(garment, deco.material));
+  const mat = materialForm(resolveMaterial(garment, deco.material, { host }));
+  if (deco.material && !mat.mod && !mat.suffix) ctx.issue('color', `装飾「${d.labelJa}」の素材の継承元が未設定のため、素材を出力していません`);
   const head = join(qtyWord, size && size.shortPrompt, color, mat.mod, name);
   // 位置：パーツ直下で位置未指定ならパーツそのもの
   const loc = deco.location ? getLocation(deco.location) : null;
@@ -95,7 +96,7 @@ function partPhrase(ctx, garment, part, { forSide = true } = {}) {
     let base = nounOpt ? nounOpt.opt.en : pt.head;
     const single = forSide && pt.sideCapable && part.side !== 'both';
     if (single) base = singularizeLastWord(base);
-    const core = join(coreColor, coreMat.mod, ...mods, base);
+    const core = join(...mods, coreColor, coreMat.mod, base);
     const tail = [coreMat.suffix, pattern, ...suffixes, subs.length ? 'with ' + joinAnd(subs) : ''].filter(Boolean).join(' ');
     tag = join(core, tail);
     noun = single || !pt.plural ? withArticleIfCountable(tag) : tag;
@@ -196,7 +197,7 @@ function garmentItems(ctx, g, owner) {
     else if (!pa && pb) phrase = pb;
     const decos = [];
     for (const p of group) for (const d of p.decorations || []) {
-      const t = decorationPhrase(ctx, g, d, { partHead: pt ? (p.side !== 'both' && pt.sideCapable ? p.side + ' ' + singularizeLastWord(pt.head || pt.noun) : pt.head || pt.noun) : null, owner });
+      const t = decorationPhrase(ctx, g, d, { partHead: pt ? (p.side !== 'both' && pt.sideCapable ? p.side + ' ' + singularizeLastWord(pt.head || pt.noun) : pt.head || pt.noun) : null, owner, host: { inst: p, garment: g } });
       if (t) decos.push(t);
     }
     if (!phrase && !decos.length) continue;
@@ -238,6 +239,58 @@ function makeContext(outfit, includeHex) {
   return ctx;
 }
 
+
+/* ---------- 小物 ---------- */
+function accessoryPhrase(ctx, acc) {
+  const t = getAccessoryType(acc.category);
+  if (!t) { ctx.issue('unknown', '未知の小物: ' + acc.category); return null; }
+  const v = accessoryValues(acc);
+  for (const u of v.unknown) ctx.issue('unknown', `「${t.labelJa}」の未知の値: ${u.id}`);
+  const by = (role) => v.active.filter((e) => e.axis.role === role);
+  const garment = acc.attachedTo ? ctx.outfit.garments.find((g) => g.iid === acc.attachedTo) : null;
+  const color = colorText(resolveColor(ctx.outfit, garment, acc.color), ctx.includeHex);
+  if (acc.color && !color) ctx.issue('color', `小物「${t.labelJa}」の連動先の色が空のため、色を出力していません`);
+  const color2 = t.color2 ? colorText(resolveColor(ctx.outfit, garment, acc.color2), ctx.includeHex) : '';
+  if (t.color2 && acc.color2 && !color2) ctx.issue('color', `小物「${t.labelJa}」の${t.color2.labelJa}の連動先が空のため、出力していません`);
+  const mat = t.material === false ? { mod: '', suffix: '' } : materialForm(resolveMaterial(garment, acc.material));
+  const pattern = t.pattern ? patternSuffix(acc.patterns) : '';
+  const nounOpt = by('noun')[0];
+  let base = nounOpt ? nounOpt.opt.en : t.head;
+  const pairSingle = t.side && t.side.mode === 'pair' && (acc.side === 'left' || acc.side === 'right');
+  if (pairSingle) base = singularizeLastWord(base);
+  const sideWord = t.side && t.side.mode === 'single' && acc.side ? acc.side + ' ' : '';
+  let sideUsed = false;
+  const positions = by('position').map((e) => { if (e.opt.at.includes('{side}')) sideUsed = true; return e.opt.at.replace('{side}', sideWord); });
+  if (sideWord && !sideUsed) positions.push(`on the ${acc.side} ${t.side.noun}`);
+  if (pairSingle) positions.push(`on the ${acc.side} ${t.side.noun}`);
+  const gem = by('gem')[0];
+  const gemPhrase = gem ? 'set with ' + withArticle(join(t.color2 && t.color2.apply === 'gem' ? color2 : '', gem.opt.en))
+    : (t.color2 && t.color2.apply === 'gem' && color2 ? 'set with ' + withArticle(color2 + ' gemstone') : '');
+  const lens = t.color2 && t.color2.apply === 'lens' && color2 ? `with ${color2} lenses` : '';
+  let attach = '';
+  if (garment && t.attach) {
+    const loc = acc.location ? getLocation(acc.location) : null;
+    const anchor = ctx.anchor(garment);
+    attach = t.attach.en.replace('{where}', loc && t.attach.locations && !loc.noArticle ? `${loc.promptEn} of the ${anchor}` : anchor);
+  }
+  // 英語の形容詞の順：大きさ・形（修飾語）→ 色 → 素材 → 名詞
+  const head = join(...by('mod').map((e) => e.opt.mod), color, mat.mod, base);
+  const tail = [mat.suffix, pattern, ...by('suffix').map((e) => e.opt.suffix), gemPhrase, lens, ...positions, attach].filter(Boolean).join(' ');
+  const text = join(head, tail);
+  // 小物の装飾は小物の句の中に入るので、位置の句は配置（縁取り等）を選んだときだけ付ける
+  const decos = (acc.decorations || []).map((d) => decorationPhrase(ctx, garment, d, { partHead: d.arrangement ? base : null, host: { inst: acc, garment } })).filter(Boolean);
+  const plural = !pairSingle && /s$/.test(base) && !/ss$/.test(base);
+  const noun = plural || startsWithDeterminer(text) ? text : withArticle(text);
+  return {
+    tag: decos.length ? text + ' with ' + joinAnd(decos) : text,
+    noun: decos.length ? noun + ' decorated with ' + joinAnd(decos) : noun
+  };
+}
+export function accessoryPhrases(outfit, { includeHex = false } = {}) {
+  const ctx = makeContext(outfit, includeHex);
+  return { list: (outfit.accessories || []).map((a) => ({ iid: a.iid, phrase: accessoryPhrase(ctx, a) })), issues: ctx.issues };
+}
+
 /* ---------- 出力形式 ---------- */
 export function detailedSentences(outfit, { includeHex = false } = {}) {
   const ctx = makeContext(outfit, includeHex);
@@ -258,6 +311,11 @@ export function detailedSentences(outfit, { includeHex = false } = {}) {
     const layer = layeringClauses(ctx, g);
     if (layer.length) s += ', ' + joinAnd(layer);
     sentences.push(capitalize(tidy(s)).replace(/[.,\s]+$/, '') + '.');
+  }
+  const accs = (outfit.accessories || []).map((a) => accessoryPhrase(ctx, a)).filter(Boolean).map((p) => p.noun);
+  if (accs.length) {
+    const body = joinClear(accs);
+    sentences.push(capitalize(tidy(sentences.length ? 'paired with ' + body : body)).replace(/[.,\s]+$/, '') + '.');
   }
   return { sentences, issues: ctx.issues };
 }
@@ -289,13 +347,18 @@ export function short(outfit, { includeHex = false } = {}) {
     } else tags.push(core.text);
     for (const l of layer) tags.push(anchor + ' ' + l);
   }
+  for (const a of outfit.accessories || []) { const p = accessoryPhrase(ctx, a); if (p) tags.push(p.tag); }
   return tidy(tags.join(', ')).replace(/[.,\s]+$/, '');
 }
 
 export function markdown(outfit, { includeHex = false } = {}) {
-  const { sentences } = detailedSentences(outfit, { includeHex });
-  if (!sentences.length) return '';
-  const lines = ['## Outfit', ...sentences.map((s) => '- ' + s)];
+  const ctx = makeContext(outfit, includeHex);
+  const sentences = detailedSentences({ ...outfit, accessories: [] }, { includeHex }).sentences;
+  const accs = (outfit.accessories || []).map((a) => accessoryPhrase(ctx, a)).filter(Boolean);
+  if (!sentences.length && !accs.length) return '';
+  const lines = [];
+  if (sentences.length) lines.push('## Outfit', ...sentences.map((s) => '- ' + s));
+  if (accs.length) lines.push('## Accessories', ...accs.map((p) => '- ' + capitalize(tidy(p.noun)) + '.'));
   if (includeHex) {
     const pal = PALETTE_ROLES.map((r) => {
       const v = outfit.palette[r];
@@ -309,27 +372,28 @@ export function markdown(outfit, { includeHex = false } = {}) {
 }
 
 /* ---------- 日本語構造一覧 ---------- */
-const ROLE_JA = { primary: '主色', secondary: '副色', accent: '差し色', metal: '金属色', gem: '宝石色', main: '主色', sub: '副色' };
-function colorJa(outfit, garment, ref) {
+const ROLE_JA = { primary: '主色', secondary: '副色', accent: '差し色', metal: '金属色', gem: '宝石色', main: '主色', sub: '副色', color: '色', color2: '2つ目の色' };
+function colorJa(outfit, garment, ref, host = null) {
   if (!ref) return '';
-  const res = resolveColor(outfit, garment, ref);
+  const res = resolveColor(outfit, garment, ref, { host });
   const name = res ? [res.color && res.color.labelJa, res.hex].filter(Boolean).join(' ') : '（連動先が未設定）';
-  if (ref.mode === 'inherit') return `${name}（${ref.scope === 'set' ? 'セットの' : '衣装の'}${ROLE_JA[ref.role]}と連動）`;
+  if (ref.mode === 'inherit') return `${name}（${ref.scope === 'set' ? 'セットの' + ROLE_JA[ref.role] : ref.scope === 'host' ? '取り付け先の色' : '衣装の' + ROLE_JA[ref.role]}と連動）`;
   return name;
 }
-function materialJa(garment, ref) {
+function materialJa(garment, ref, host = null) {
   if (!ref) return '';
-  const m = resolveMaterial(garment, ref);
-  return ref.mode === 'inherit' ? `${m ? m.labelJa : '（衣装の素材が未設定）'}（衣装と同じ）` : m ? m.labelJa : '';
+  const m = resolveMaterial(garment, ref, { host });
+  if (ref.mode === 'inherit') return `${m ? m.labelJa : '（継承元の素材が未設定）'}（${ref.scope === 'host' ? '取り付け先' : '衣装'}と同じ）`;
+  return m ? m.labelJa : '';
 }
-function decoJa(outfit, garment, d) {
+function decoJa(outfit, garment, d, host = null) {
   const def = getDecoration(d.catalogId);
   const bits = [def ? def.labelJa : '種類未選択'];
   const meta = [d.location && getLocation(d.location)?.labelJa, d.arrangement && getArrangement(d.arrangement)?.labelJa].filter(Boolean).join('・');
   if (meta) bits.push(`（${meta}）`);
-  const c = colorJa(outfit, garment, d.color);
+  const c = colorJa(outfit, garment, d.color, host);
   if (c) bits.push(' 色：' + c);
-  const m = materialJa(garment, d.material);
+  const m = materialJa(garment, d.material, host);
   if (m) bits.push(' 素材：' + m);
   return bits.join('');
 }
@@ -359,16 +423,37 @@ export function japaneseStructure(outfit) {
       const pc = colorJa(outfit, g, p.color); if (pc) more.push('色：' + pc);
       const pm = materialJa(g, p.material); if (pm) more.push('素材：' + pm);
       lines.push(`　├ ${s.label}${s.side ? `（${s.side}）` : ''}：${more.join('／')}`);
-      for (const d of p.decorations || []) lines.push('　│　└ 装飾：' + decoJa(outfit, g, d));
+      for (const d of p.decorations || []) lines.push('　│　└ 装飾：' + decoJa(outfit, g, d, { inst: p, garment: g }));
     }
     for (const d of g.decorations || []) lines.push('　├ 装飾：' + decoJa(outfit, g, d));
     if (g.dormant.length) lines.push('　（休止中のパーツ ' + g.dormant.length + '件）');
   });
+  const accs = outfit.accessories || [];
+  if (accs.length) lines.push('小物');
+  for (const a of accs) {
+    const t = getAccessoryType(a.category);
+    const v = accessoryValues(a);
+    const garment = a.attachedTo ? outfit.garments.find((g) => g.iid === a.attachedTo) : null;
+    const bits = [v.active.map((e) => e.opt.labelJa).join('・') || '（種類は未設定）'];
+    const sideJa = { both: '', left: '左', right: '右' }[a.side] || '';
+    if (sideJa) bits.push('左右：' + sideJa);
+    const c = colorJa(outfit, garment, a.color); if (c) bits.push((t && t.color ? t.color.labelJa : '色') + '：' + c);
+    const c2 = colorJa(outfit, garment, a.color2); if (c2 && t && t.color2) bits.push(t.color2.labelJa + '：' + c2);
+    const m = materialJa(garment, a.material); if (m) bits.push('素材：' + m);
+    if (garment) bits.push('取り付け先：' + (getGarment(garment.catalogId)?.labelJa || '') + (a.location ? '（' + (getLocation(a.location)?.labelJa || '') + '）' : ''));
+    lines.push(`　├ ${t ? t.labelJa : a.category}：${bits.join('／')}`);
+    for (const d of a.decorations || []) lines.push('　│　└ 装飾：' + decoJa(outfit, garment, d, { inst: a, garment }));
+  }
   return lines.join('\n');
 }
 
+/** 衣装の核（冠詞なし）の英語。警告で「英文で区別できない衣装」を見つけるのに使う */
+export function garmentCoreText(outfit, g) {
+  const ctx = makeContext(outfit, false);
+  const c = garmentCore({ ...ctx, issue: () => {} }, g);
+  return c ? c.text : null;
+}
 export function issues(outfit) {
-  const a = detailedSentences(outfit).issues;
-  return a;
+  return detailedSentences(outfit).issues;
 }
 export { words, startsWithDeterminer };

@@ -273,3 +273,56 @@ body:not([data-route="board"]) .toast { bottom: calc(16px + env(safe-area-inset-
   @keyframes rise { from { transform: translateY(24px); opacity: .6; } }
 }
 @media (min-width: 1024px) { .side.is-open { animation: none; } }
+
+/* ---------- Phase 2：小物・重ね着・確認事項・HEXピッカー ---------- */
+/* 小物入れ：衣装のマットと区別できる藍色の台。札と待ち針の作法は同じ */
+.tray { margin: 0 0 16px; border-radius: 16px; background-color: #22404D; color: #fff; overflow: hidden;
+  background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px); background-size: 14px 14px; }
+.tray .g-head { padding: 10px 14px 4px; }
+.tray-items { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 10px 12px; }
+.tray-items .tag, .tray-items .pin { flex: 1 1 150px; }
+.board-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; }
+.tool-btn { flex: 1 1 160px; }
+.tool-btn--warn { border-color: #C98A1A; background: #FDF3DC; }
+.layer--rel { border-style: dashed; }
+.g-warn { flex: none; min-height: var(--tap); min-width: var(--tap); padding: 0 10px; border: 1px solid rgba(255,255,255,.7); border-radius: 22px;
+  background: #F2B33D; color: var(--ink); font-size: 12px; font-weight: 600; }
+.warn-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--white); border: 1px solid var(--rule); border-left-width: 5px; font-size: 13px;
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.warn b { font-size: 13px; }
+.warn--warning { border-left-color: #C98A1A; }
+.warn--info { border-left-color: var(--chalk); }
+.warn-inline { display: grid; gap: 6px; margin: 8px 0; }
+.lay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--white); }
+.lay-row .deco-text { flex: 1 1 100%; }
+.lay-row .btn { flex: 1 1 130px; }
+.stack-list { margin: 0; padding-left: 1.4em; font-size: 14px; }
+.stack-list li { margin: 2px 0; }
+.acc-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.pick-card--row { min-height: 60px; }
+.outline-title--gap { margin-top: 18px; }
+.hex-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; }
+.hex-summary span { flex: 1 1 120px; }
+.dot--big { width: 28px; height: 28px; margin: 0; }
+.hsv { margin-top: 10px; padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--white); display: grid; gap: 10px; }
+.hsv-preview { display: flex; align-items: center; gap: 10px; }
+.hsv-code { font: 600 15px/1 var(--latin); }
+.hsv-sv { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; touch-action: none; cursor: crosshair;
+  background-image: linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, rgba(255,255,255,0)); }
+.hsv-thumb { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35); pointer-events: none; }
+.hsv-label { display: grid; gap: 2px; font-size: 12px; color: var(--ink-soft); }
+.hsv-range { width: 100%; height: var(--tap); margin: 0; accent-color: var(--ink); }
+.hsv-range--hue { -webkit-appearance: none; appearance: none; height: var(--tap); margin: 0; border-radius: 14px; background: transparent;
+  background-image: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); background-size: 100% 28px; background-position: center; background-repeat: no-repeat; }
+.hsv-range--hue::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.hsv-range--hue::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.hsv-native-wrap { display: flex; align-items: center; gap: 6px; min-height: var(--tap); font-size: 12px; color: var(--ink-soft); }
+.hsv-native { width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--rule); border-radius: 10px; background: none; }
+.hsv-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.hsv-actions .btn { flex: 1 1 140px; }
+/* iPhoneのキーボード表示中でもシートが見える高さに収める（--vvh は visualViewport の高さ） */
+@media (max-width: 1023.98px) { .side.is-open { max-height: calc(var(--vvh, 100dvh) * .9); } }
+
+/* 一文字の色系統（赤・青など）でも44pxの幅を確保 */
+.chip { min-width: var(--tap); }

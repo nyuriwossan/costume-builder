@@ -81,9 +81,10 @@ test('重ね着：確定した関係があり範囲が重なるときだけ書�
   assert.match(G.detailed(o), /A skirt, worn over the petticoat\./);
   const moved = O.moveGarment(o, v, -1);
   assert.equal(G.detailed(moved).match(/worn over the blouse/g).length, 1);
-  o = O.setLayering(o, b, s); // ブラウスとスカートは範囲が重ならない
-  assert.doesNotMatch(G.detailed(o), /blouse, worn over the skirt/);
-  assert.ok(G.detailedSentences(o).issues.some((i) => i.kind === 'layering'));
+  assert.throws(() => O.setLayering(o, b, s), /覆う範囲が重ならない/); // ブラウスとスカートは範囲が重ならない
+  const forced = structuredClone(o); forced.layering.push({ iid: 'l_x', over: b, under: s }); // 読み込んだデータに含まれていた場合
+  assert.doesNotMatch(G.detailed(forced), /blouse, worn over the skirt/);
+  assert.ok(G.detailedSentences(forced).issues.some((i) => i.kind === 'layering'));
 });
 test('左右別は「左は…、右は…」の1句にまとまり、入れ替わらない', () => {
   const r = O.addGarment(createOutfit(), 'cb_shirt'); let o = r.outfit;
