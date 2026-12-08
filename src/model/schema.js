@@ -60,39 +60,50 @@ export function createDecoration(catalogId = null) {
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const HEX = /^#[0-9A-F]{6}$/;
 
+/** 形の検査の部品。衣装セット全体の検査と、ライブラリの保存品（衣装1着・部位・小物だけの中身）の検査で共有する。
+ *  errors に日本語の理由を積み、同じ検査器の中でインスタンスIDの重複を見張る。 */
+export function createShapeChecker() {
+  const errors = [];
+  const ids = new Set();
+  const seen = (id, label) => { if (typeof id !== 'string' || !id) errors.push(label + 'のIDがありません'); else if (ids.has(id)) errors.push('IDが重複しています: ' + id); else ids.add(id); };
+  const part = (p) => {
+    if (!isObj(p) || !isObj(p.values)) { errors.push('パーツの形式が不正です'); return; }
+    seen(p.iid, 'パーツ');
+    if (!SIDES.includes(p.side)) errors.push('左右の値が不正です: ' + p.side);
+    for (const d of p.decorations || []) seen(d && d.iid, '装飾');
+  };
+  const garment = (g) => {
+    if (!isObj(g)) { errors.push('衣装の形式が不正です'); return; }
+    seen(g.iid, '衣装');
+    for (const key of ['parts', 'decorations', 'dormant']) if (!Array.isArray(g[key])) errors.push('衣装の ' + key + ' が配列ではありません');
+    for (const p of [...(g.parts || []), ...(g.dormant || [])]) part(p);
+    for (const d of g.decorations || []) seen(d && d.iid, '装飾');
+  };
+  const accessory = (a) => {
+    if (!isObj(a) || !isObj(a.values) || typeof a.category !== 'string') { errors.push('小物の形式が不正です'); return; }
+    seen(a.iid, '小物');
+    if (![null, undefined, 'both', 'left', 'right'].includes(a.side)) errors.push('小物の左右の値が不正です: ' + a.side);
+    for (const d of a.decorations || []) seen(d && d.iid, '装飾');
+  };
+  const paletteColor = (c) => { if (c && c.hex !== undefined && !HEX.test(c.hex)) errors.push('HEXの形式が不正です: ' + c.hex); };
+  return { errors, ids, part, garment, accessory, paletteColor };
+}
+
 /** 読み込んだデータの形を検査する。壊れた入力で現在の設計を置き換えないための関門。 */
 export function validateOutfit(raw) {
-  const errors = [];
   if (!isObj(raw)) return { ok: false, errors: ['衣装セットのデータではありません'] };
+  const c = createShapeChecker();
+  const { errors } = c;
   if (raw.format !== FORMAT) errors.push('形式が衣装設計工房のものではありません');
   if (raw.schemaVersion !== SCHEMA_VERSION) errors.push('対応していない版です: ' + raw.schemaVersion);
   if (typeof raw.id !== 'string') errors.push('IDがありません');
   if (!Array.isArray(raw.garments)) errors.push('衣装の一覧がありません');
   if (!isObj(raw.palette)) errors.push('配色がありません');
-  const ids = new Set();
-  const seen = (id, label) => { if (typeof id !== 'string' || !id) errors.push(label + 'のIDがありません'); else if (ids.has(id)) errors.push('IDが重複しています: ' + id); else ids.add(id); };
-  for (const g of raw.garments || []) {
-    if (!isObj(g)) { errors.push('衣装の形式が不正です'); continue; }
-    seen(g.iid, '衣装');
-    for (const key of ['parts', 'decorations', 'dormant']) if (!Array.isArray(g[key])) errors.push('衣装の ' + key + ' が配列ではありません');
-    for (const p of [...(g.parts || []), ...(g.dormant || [])]) {
-      if (!isObj(p) || !isObj(p.values)) { errors.push('パーツの形式が不正です'); continue; }
-      seen(p.iid, 'パーツ');
-      if (!SIDES.includes(p.side)) errors.push('左右の値が不正です: ' + p.side);
-      for (const d of p.decorations || []) seen(d && d.iid, '装飾');
-    }
-    for (const d of g.decorations || []) seen(d && d.iid, '装飾');
-  }
-  for (const r of raw.layering || []) if (!isObj(r) || !r.over || !r.under) errors.push('重ね着の関係が不正です');
+  for (const g of Array.isArray(raw.garments) ? raw.garments : []) c.garment(g);
+  for (const r of Array.isArray(raw.layering) ? raw.layering : []) if (!isObj(r) || !r.over || !r.under) errors.push('重ね着の関係が不正です');
   if (raw.accessories !== undefined && !Array.isArray(raw.accessories)) errors.push('小物の一覧が配列ではありません');
-  for (const a of raw.accessories || []) {
-    if (!isObj(a) || !isObj(a.values) || typeof a.category !== 'string') { errors.push('小物の形式が不正です'); continue; }
-    seen(a.iid, '小物');
-    if (![null, undefined, 'both', 'left', 'right'].includes(a.side)) errors.push('小物の左右の値が不正です: ' + a.side);
-    for (const d of a.decorations || []) seen(d && d.iid, '装飾');
-  }
-  const checkColor = (c) => { if (c && c.hex !== undefined && !HEX.test(c.hex)) errors.push('HEXの形式が不正です: ' + c.hex); };
-  for (const role of PALETTE_ROLES) checkColor(raw.palette && raw.palette[role]);
+  for (const a of Array.isArray(raw.accessories) ? raw.accessories : []) c.accessory(a);
+  for (const role of PALETTE_ROLES) c.paletteColor(raw.palette && raw.palette[role]);
   return errors.length ? { ok: false, errors } : { ok: true, errors: [] };
 }
 

@@ -126,6 +126,10 @@ export const catalog = deepFreeze({
 
 /* ---------- 参照関数 ---------- */
 const byId = (list, id) => list.find((x) => x.id === id) || null;
+/** 語彙の版。保存品（ライブラリ）に写しておき、後で語彙が変わったときの照合に使う。
+ *  cbVocab は cb_ 語彙の互換性が変わるとき（IDの廃止印を付けたときなど）に上げる。IDの名前は変えない。 */
+export const CB_VOCAB_VERSION = 1;
+export const VOCAB_STAMP = Object.freeze({ cbVocab: CB_VOCAB_VERSION, legacySha: SOURCE.sha });
 export const getGarment = (id) => garmentById.get(id) || null;
 export const getKind = (id) => kindById.get(id) || null;
 export const getPartType = (id) => partTypeById.get(id) || null;

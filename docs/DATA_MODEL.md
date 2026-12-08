@@ -18,6 +18,7 @@
 | `src/gen/compose.js` | 英語（詳細版・短縮版・Markdown）と日本語構造一覧 |
 | `src/core/storage.js` | 保存の窓口（`costumeBuilder.` 名前空間の外には触れない） |
 | `src/core/store.js` | 状態と取り消し履歴 |
+| `src/library/` | マイライブラリ（Phase 3）。保存品の形と検査（`entry.js`）、保存の窓口（`repo.js`）、保存先（IndexedDB 版・メモリ版）。仕様は `HANDOFF.md` §9 |
 | `src/ui/` | 画面 |
 
 実行時の依存はない。ES Modules をそのまま読むため、`file://` では動かない（ローカルでは `python3 -m http.server` 等で開く）。

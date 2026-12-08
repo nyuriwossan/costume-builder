@@ -10,7 +10,8 @@
 | Phase 1（語彙・単品カタログ・データモデル・裁断台の基本UI） | 承認済み |
 | Phase 2（小物・重ね着・確認事項・取り付け先からの継承・HSVピッカー） | 2026-12-08 に iPhone 実機で確認し、承認済み（修正版 2.1 を含む） |
 | Phase 3 計画（`docs/PHASE3_PLAN.md`） | 承認済み。§9 の決定事項は本書 §3 が正。本書 §3 の追加仕様が優先する |
-| **次の作業** | **Phase 3a-1 から実装を始める**（保存の窓口：IndexedDB 版とメモリ版、保存品の形と検査、名前空間） |
+| Phase 3a-1（保存の窓口・保存品の形と検査・名前空間） | 2026-12-08 実装済み（§9）。UIはまだないので実機確認の対象はない |
+| **次の作業** | **Phase 3a-2**（5種類の保存と、連動版・固定版の生成。`createEntry` の中身を作る側） |
 
 - 進め方：Phase 3a（ライブラリ・再利用・保存・JSON入出力）を終えたら、非公開プレビューを更新して報告する。友里が iPhone 実機で確認してから、Phase 3b（旧工房のJSON・プリセットの取り込み）へ進む。
 - 3b を終えたときも同じく、プレビュー更新と実機確認を挟む。
@@ -137,7 +138,7 @@
   - `widgets.js`：色・素材・HSV
   - `dom.js`：`h()`、フォーカスの復元。select へはフォーカスを戻さず label へ置く
 - **保存**：`src/core/storage.js`（名前空間の防壁）、`src/core/store.js`。
-- Phase 3 の新しいファイルは、`src/library/`（保存の窓口・保存品・再利用）と `src/ui/library.js` に置く案（計画 §1〜§6）。
+- **ライブラリ**：`src/library/`（3a-1 で作成。詳細は §9）。画面は `src/ui/library.js` に置く予定（3a-4）。
 
 ## 6. 開発環境とテスト
 
@@ -145,9 +146,10 @@
 2. 参照元を読み取り専用で用意する。ブラウザテストで旧工房の保存データが変わらないことを確かめるのに使う。
    - `git clone https://github.com/nyuriwossan/outfit-prompt-workshop && git -C outfit-prompt-workshop checkout 068b1892dc209afb300b8a4eddaa62f825f9f2e0`
 3. `npm install`（devDependency は playwright 1.65.2 だけ）。ブラウザ本体はダウンロードが拒否されるため、システムの Chrome（`/usr/bin/google-chrome`）を使う。
-4. 単体テスト：`npm test`（node:test。現在 80/80）。
+4. 単体テスト：`npm test`（node:test。現在 109/109）。
 5. ブラウザテスト：`node tests/browser/run.mjs --browser /usr/bin/google-chrome --legacy <参照元のパス> [--shots <dir>]`
-   - 375・390・430・1280px で実行する。現在 617/617。
+   - 375・390・430・1280px で実行する。現在 635/635（うちライブラリ 18）。
+   - `--only library` でライブラリの検証だけを実行できる（開発中の確認用）。
    - `/costume-builder/` のサブパスで配信し、旧工房を同じ origin に置く。
 6. コミットするときの注意：
    - `node_modules` を symlink で置いた場合は、コミット前に消す。
@@ -186,3 +188,36 @@
   - 成果
   - テストの件数
   - 既知の問題と、実機で確かめてほしいこと
+
+## 9. Phase 3a-1 の実装メモ（2026-12-08）
+
+### ファイル
+| ファイル | 役割 |
+|---|---|
+| `src/library/entry.js` | 保存品の形（`costume-builder.library-entry` v1）、`createEntry`（殻だけ）、`validateEntry`、`migrateEntry`（版ごとの移行関数 `MIGRATIONS`。今は空）、名前・タグ・メモの正規化、`entryBytes` |
+| `src/library/repo.js` | 保存の窓口 `createLibraryRepo(backend)`。保存品の規則はすべてここ |
+| `src/library/backend-idb.js` / `backend-memory.js` | 保存先。同じ約束（一括確定・`add` は上書きしない・読み出しは毎回新しいオブジェクト） |
+| `src/library/errors.js` | 失敗の分類（quota / conflict / invalid / unavailable / closed / failed / notFound / notTrashed）と文言 |
+| `src/library/persist.js` | `requestPersistence`・`persistenceState`・`originEstimate`（origin 全体の推定値。自前の量は `repo.usage()`） |
+| `src/library/index.js` | `openLibrary()`。IndexedDB を開けなければメモリ版で動き、`fallbackReason` と文言を返す |
+| `src/model/schema.js` | 形の検査の部品を `createShapeChecker()` として切り出した（`validateOutfit` の判定は従来どおり） |
+| `src/catalog/index.js` | 語彙の版 `VOCAB_STAMP`（`cbVocab: 1` と旧語彙のSHA）を追加 |
+
+### 保存品の形で決めたこと（計画 §1 からの具体化）
+- 保存品ごとに `format`・`schemaVersion` を持つ。ゴミ箱は `trashedAt`（null＝通常）。再利用の既定は `reuseForm: 'payload'（連動版）| 'resolved'（固定版）`。配色セットは `resolved: null`、`reuseForm: 'payload'`。
+- payload の形：outfit＝衣装セット全体／garment＝`{ garment, accessories[] }`（付属小物は `attachedTo` がその衣装のものだけ）／part＝`{ parts[] }`（1つ、または同じ部位の left・right の組。1つのときは `pairId` を持たない）／accessory＝`{ accessory }`（`attachedTo`・`location` を持たない。前の位置は `meta.prevLocation`）／palette＝`{ palette }`。
+- 検査で拒否するもの：危険なキー（`__proto__` など）、深すぎる入れ子、長すぎる文字列、非有限数、IDの重複・使えない文字、存在しない衣装を指す重ね着・取り付け先、左右の組の崩れ、固定版に残った連動、連動版と固定版のインスタンスIDの不一致、1件約1MB超。
+- **3a-2 への引き継ぎ**：保存処理は、payload から resolved を作ること（`resolveColor` / `resolveMaterial`。空ならキーを消す）、`meta`・`swatches`（最大5）・`searchText` を作ることを担う。検査はそのまま関門になる。
+
+### 窓口の約束
+- 書き込みの戻り値は `{ ok:true, revision }` か `{ ok:false, reason, messageJa, errors }`。IndexedDB 版は `durability: 'strict'` のトランザクションの complete を受け取ってから ok を返す。20秒で終わらなければ取り消して失敗を返す。
+- 読むだけでは書き換えない（古い版は読み出し時に移行するが書き戻さない）。壊れた保存品は一覧から外し、`scan()` で報告する。消さない。
+- 変更ごとに `revision` を進める。`markBackedUp()` の時点の revision と比べて `backupStatus().changedSinceBackup` を出す。
+- 別のタブへは `BroadcastChannel('costumeBuilder.library')` で知らせ、受け手には `{ type:'remote' }` が届く。
+- IndexedDB を開くのは `backend-idb.js` だけで、名前は `costumeBuilder.` で始まるものに限る（`open` の前に防壁）。`deleteDatabase`・`databases()` は使わない（単体テストでソースを検査）。
+
+### 検証の環境について（事実と未確認）
+- Chrome の容量不足は、CDP の `Storage.overrideQuotaForOrigin` で実際に `QuotaExceededError` を起こして確かめた。Chrome はその保存領域を最初に使う時点の上限を使い続けるので、上書きは新しいコンテキストで IndexedDB を使う前に行う。
+- この環境の Chrome では、圧縮の効かない約190KB以上の値の書き込みが完了しなかった（約78KBまでは完了）。環境固有の現象か未確認。通常の保存品は数KBなので影響しない見込みだが、上の書き込みの時間切れはこの備え。
+- WebKit（iPhone の Safari）での IndexedDB の挙動は未確認。3a-4 で画面ができてから実機で確かめる。
+
