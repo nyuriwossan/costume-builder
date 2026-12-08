@@ -15,7 +15,8 @@
 | Phase 3a-4・3a-5（入口のUI・管理画面・JSON入出力・バックアップと復元） | 2026-12-08 実装済み（§12）。プレビューを更新 |
 | Phase 3a の実機確認 | 2026-12-09 承認（JSON の書き出し・読み込みは、プレビューの制約で未確認） |
 | Phase 4（総合品質検証・ガイド・公開準備） | 2026-12-09 実施中（§13） |
-| **次の作業** | 検証版で iPhone から JSON 入出力を確認（方法は友里の判断待ち。`docs/RELEASE.md` §2）→ 公開前の決定事項（ライセンス・名前と説明・公開日）→ 承認後に公開（`docs/RELEASE.md` §3） |
+| 公開の決定事項 | 2026-12-09 決定（`docs/RELEASE.md` §1-4）。検証は A 案（`costume-builder-staging` の GitHub Pages） |
+| **次の作業** | 友里が `nyuriwossan/costume-builder-staging` を作る → 検証版を push・Pages 有効化 → 友里が iPhone で JSON 入出力を確認（`docs/RELEASE.md` §2）→ 最終承認 → 公開（§3） |
 
 ### ロードマップ（2026-12-08 変更）
 
@@ -164,9 +165,9 @@
 2. 参照元を読み取り専用で用意する。ブラウザテストで旧工房の保存データが変わらないことを確かめるのに使う。
    - `git clone https://github.com/nyuriwossan/outfit-prompt-workshop && git -C outfit-prompt-workshop checkout 068b1892dc209afb300b8a4eddaa62f825f9f2e0`
 3. `npm install`（devDependency は playwright 1.65.2 だけ）。ブラウザ本体はダウンロードが拒否されるため、システムの Chrome（`/usr/bin/google-chrome`）を使う。
-4. 単体テスト：`npm test`（node:test。現在 148/148）。
+4. 単体テスト：`npm test`（node:test。現在 149/149）。
 5. ブラウザテスト：`node tests/browser/run.mjs --browser /usr/bin/google-chrome --legacy <参照元のパス> [--shots <dir>]`
-   - 375・390・430・1280px で実行する。現在 1144/1144（ライブラリの基盤 66・画面と入口 311。`tests/browser/library-checks.mjs`・`library-ui-checks.mjs`）。
+   - 375・390・430・1280px で実行する。現在 1146/1146（ライブラリの基盤 66・画面と入口 311。`tests/browser/library-checks.mjs`・`library-ui-checks.mjs`）。
    - 実行の初めに検証版（`tools/build-site.mjs --edition staging`）を `test-results/staging-site` に作り、同じ origin の `/costume-builder-staging/` に置く。
    - `--only library`（ライブラリ全体）・`--only library-ui`（画面だけ）で絞って実行できる。
    - 合否ではない観測（大きな保存品の所要時間など）は `ℹ` で出力し、`test-results/browser.json` の `notes` に残す。
@@ -357,4 +358,9 @@ UIはまだ呼んでいない（3a-4 で、`repo.create(make…Entry(…))` と 
 - 使い方ガイド：`#guide`（`src/ui/guide.js`）。はじめの画面とライブラリから開ける。
 - README（利用者向けに整理）・`CHANGELOG.md`・`docs/RELEASE.md`（公開手順・検証版・戻し方）。
 - 英文の代表例（上下・ジャケット・小物、部位の多いワンピース）を出力して確認した。不自然な点は見つからなかった。
+
+### 13.3 公開の決定事項の反映と検証版（2026-12-09）
+- 名前・説明文・無料・版を `index.html`（description と OGP）・README・CHANGELOG・使い方・`package.json` に反映した。ライセンスは設定しない。
+- 検証版の名前空間：`costumeBuilderStaging.`（localStorage のキー・IndexedDB・BroadcastChannel）。sessionStorage・Cache Storage・Cookie は、本番・検証版とも使わない（単体テストでソースを検査）。ブラウザテストで、同じ origin の本番・既存の工房（cpw）の保存データに触れないことを確かめている。
+- `.nojekyll` を本体と検証版に置く（GitHub Pages にファイルをそのまま配らせる）。
 

@@ -310,6 +310,7 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
     const page = await ctx.newPage();
     await page.goto(origin + '/costume-builder-staging/');
     await page.waitForFunction(() => window.costumeBuilder && window.costumeBuilder.lib.loaded);
+    await page.evaluate(() => { localStorage.setItem('cpw:library:v1', '[{"id":"keep"}]'); localStorage.setItem('cpw.prefs', 'keep'); });
     check('検証版は画面上部に「検証版」と出す', (await page.locator('[data-k="banner:staging"]').count()) === 1);
     check('検証版は検索に載せない（noindex）', (await page.locator('meta[name="robots"]').getAttribute('content')) === 'noindex, nofollow');
     await page.evaluate(async () => {
@@ -321,8 +322,10 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
       window.costumeBuilder.commit(O.addGarment(window.costumeBuilder.store.get(), 'cb_dress').outfit, '追加');
     });
     await page.waitForTimeout(500);
-    const st = await page.evaluate(async () => ({ keys: Object.keys(localStorage), dbs: (await indexedDB.databases()).map((d) => d.name) }));
-    check('検証版の保存は costumeBuilderStaging. の名前空間だけ', st.keys.filter((x) => x.startsWith('costumeBuilder')).every((x) => x.startsWith('costumeBuilderStaging.')) && st.dbs.includes('costumeBuilderStaging.library') && !st.dbs.includes('costumeBuilder.library'), JSON.stringify(st));
+    const st = await page.evaluate(async () => ({ keys: Object.keys(localStorage), session: Object.keys(sessionStorage), dbs: (await indexedDB.databases()).map((d) => d.name) }));
+    check('検証版の保存は costumeBuilderStaging. の名前空間だけ（localStorage・IndexedDB）', st.keys.length > 0 && st.keys.every((x) => x.startsWith('costumeBuilderStaging.') || x.startsWith('cpw')) && st.dbs.includes('costumeBuilderStaging.library') && !st.dbs.includes('costumeBuilder.library'), JSON.stringify(st));
+    check('検証版は sessionStorage を使わない', st.session.length === 0, JSON.stringify(st.session));
+    check('検証版は既存の工房（cpw）の保存データを変えない', await page.evaluate(() => localStorage.getItem('cpw:library:v1') === '[{"id":"keep"}]' && localStorage.getItem('cpw.prefs') === 'keep'));
     await page.goto(origin + '/costume-builder/');
     await page.waitForFunction(() => window.costumeBuilder && window.costumeBuilder.lib.loaded);
     check('本番には検証版の設計も保存品も出ない', (await page.evaluate(() => window.costumeBuilder.lib.entries.length)) === 0 && (await page.evaluate(() => window.costumeBuilder.store.get().garments.length)) === 0);

@@ -305,3 +305,14 @@ test('ソース：IndexedDB を開くのは backend-idb.js だけ。deleteDataba
     assert.doesNotMatch(t, /innerHTML|outerHTML|insertAdjacentHTML/, f);
   }
 });
+test('ソース：保存領域の名前は env.js の NAMESPACE からだけ作る（検証版で本番と重ならないように）', () => {
+  const files = [];
+  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.js')) files.push(p); } };
+  walk(new URL('../../src', import.meta.url).pathname);
+  for (const f of files) {
+    if (f.endsWith('core/env.js')) continue;
+    const code = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    assert.doesNotMatch(code, /['"`]costumeBuilder\./, f + ' に名前空間の文字列が直接書かれています');
+    assert.doesNotMatch(code, /sessionStorage|caches\.open|document\.cookie/, f + ' は想定していない保存領域を使っています');
+  }
+});

@@ -11,6 +11,7 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -44,4 +45,19 @@ if (edition === 'staging') {
 if (edition === 'staging' && !env.includes("'costumeBuilderStaging.'")) { console.error('env.js の書き換えに失敗しました'); process.exit(1); }
 writeFileSync(envPath, env);
 writeFileSync(join(dest, 'index.html'), html);
+writeFileSync(join(dest, '.nojekyll'), ''); // GitHub Pages で Jekyll の処理をさせない（ファイルをそのまま配る）
+if (edition === 'staging') {
+  const sha = (() => { try { return execFileSync('git', ['-C', root, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })();
+  writeFileSync(join(dest, 'README.md'), [
+    '# 衣装設計工房（検証版）',
+    '',
+    '公開前の確認用の検証版です。本体は [nyuriwossan/costume-builder](https://github.com/nyuriwossan/costume-builder) です。',
+    '',
+    '- このリポジトリの中身は `tools/build-site.mjs --edition staging` で作ったものです。直接編集しないでください。',
+    `- 元にしたコミット：\`${sha}\``,
+    '- 保存領域は本番と別です（localStorage・IndexedDB・BroadcastChannel の名前は `costumeBuilderStaging.` で始まる）。ここで作った設計や保存品は、本番には表示されません。',
+    '- 検索エンジンに載らないよう `noindex` を付けています。',
+    ''
+  ].join('\n'));
+}
 console.log(`${edition} を ${dest} に作りました`);

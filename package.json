@@ -1,5 +1,6 @@
 {
   "name": "costume-builder",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "衣装設計工房 — 実行時の依存はありません。devDependencies はテスト用です。",

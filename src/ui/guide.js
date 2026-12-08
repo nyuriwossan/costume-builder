@@ -12,7 +12,7 @@ export function renderGuide(app) {
   const toc = [['flow', '基本の流れ'], ['color', '色と素材の連動'], ['library', 'ライブラリ'], ['backup', '保存とバックアップ'], ['notes', '知っておいてほしいこと']];
   return [
     h('h1', { class: 'page-title', tabindex: '-1', text: '使い方' }),
-    p('衣装設計工房は、ベースの衣装に襟・袖・裾などの部位と装飾を一つずつ取り付けて、画像生成AI向けの英語の衣装プロンプトを組み立てる道具です。'),
+    p('衣装設計工房（Costume Builder）は、画像生成AI向けの衣装プロンプトを、服を仕立てるような感覚で組み立てられる無料のWebツールです。ベースの衣装に襟・袖・裾などの部位と装飾を一つずつ取り付け、小物と組み合わせて、英語のプロンプトにします。作ったデザインは保存して、別の設計で使えます。'),
     h('nav', { class: 'guide-toc', 'aria-label': '目次' }, toc.map(([id, label]) => h('a', { href: '#g-' + id, class: 'chip chip--small', onclick: (e) => { e.preventDefault(); const t = document.getElementById('g-' + id); if (t) { t.scrollIntoView({ block: 'start' }); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } } }, label))),
     sec('flow', '基本の流れ',
       ol('「ゼロから衣装を設計」で、ベースの衣装を選びます（日本語・英語で検索できます）。',
