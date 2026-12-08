@@ -192,7 +192,7 @@
 - claude.ai の非公開アーティファクトで提供している（GitHub Pages とは無関係）。
   - URL：https://claude.ai/artifact/EWkG5kqjDgJswQmFHHXDiq
   - slug：`6d6e0827-8a1d-4614-9de0-d96e2575db5a`
-  - 最新の版：`1796741911-f191`（Phase 3a：ライブラリ・JSON入出力。2026-12-08）
+  - 最新の版：`1796744209-14d0`（Phase 4：書き出しの確認・使い方・版の表記。2026-12-09）
   - 閲覧範囲：所有者のみ
 - 更新の手順：
   1. `node tools/build-site.mjs --edition preview --out <作業用フォルダ>`（題名と検索用の説明を付け、読み込まない旧資産を除く）。
