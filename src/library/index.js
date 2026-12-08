@@ -18,7 +18,7 @@ import { createMemoryBackend } from './backend-memory.js';
 import { createLibraryRepo } from './repo.js';
 import { LibraryError, failure } from './errors.js';
 
-export const LIBRARY_CHANNEL = 'costumeBuilder.library';
+export const LIBRARY_CHANNEL = NAMESPACE + 'library';
 
 export const STATUS_MESSAGES = Object.freeze({
   temporary: 'このブラウザでは、ライブラリを端末に保存できないため、一時保存で動いています。画面を閉じたり再読み込みしたりすると、ライブラリの保存品は消えます。残したい保存品は、JSONに書き出してください。',

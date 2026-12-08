@@ -2,6 +2,7 @@
 import { h, button } from './dom.js';
 import { createOutfit } from '../model/schema.js';
 import { getGarment } from '../catalog/index.js';
+import { APP_VERSION } from '../core/version.js';
 
 export function renderStart(app) {
   const o = app.store.get();
@@ -24,8 +25,10 @@ export function renderStart(app) {
         }, { class: has ? 'btn btn--big' : 'btn btn--ink btn--big', 'data-k': 'start:new' }),
         has ? h('p', { class: 'field-note', text: '新しく始めても、画面上部の「元に戻す」で今の設計へ戻れます。' }) : null,
         button([h('span', { text: 'ライブラリ' }), h('small', { text: '保存した衣装セット・衣装・部位・小物・配色、バックアップ' })],
-          () => app.go('library', outfitsTab(app)), { class: 'btn btn--big', 'data-k': 'start:library' })),
-      h('p', { class: 'start-foot', text: '設計とライブラリは、この端末のブラウザ内にだけ保存されます。別の端末へ移すときや控えを取るときは、ライブラリの「バックアップを書き出す」を使ってください。' }))
+          () => app.go('library', outfitsTab(app)), { class: 'btn btn--big', 'data-k': 'start:library' }),
+        button('使い方', () => app.go('guide'), { class: 'btn btn--wide', 'data-k': 'start:guide' })),
+      h('p', { class: 'start-foot', text: '設計とライブラリは、この端末のブラウザ内にだけ保存されます。別の端末へ移すときや控えを取るときは、ライブラリの「バックアップを書き出す」を使ってください。' }),
+      h('p', { class: 'start-foot', text: `衣装設計工房 v${APP_VERSION}` }))
   ];
 }
 /** 保存した衣装セットがあれば、そのタブを開く */

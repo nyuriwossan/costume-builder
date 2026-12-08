@@ -28,6 +28,16 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
     await open(page);
     await layout(page, 'はじめの画面（ライブラリの入口）');
     check('はじめの画面に、見本の予告を出さない', !(await page.locator('#main').textContent()).includes('衣装見本'));
+    check('はじめの画面に版を表示する', /衣装設計工房 v\d+\.\d+\.\d+/.test(await page.locator('#main').textContent()));
+    await click(page, 'start:guide');
+    await layout(page, '使い方');
+    await shots(page, `${vp.name}-guide`);
+    const guide = await page.locator('#main').textContent();
+    check('使い方：保存は端末のブラウザの中だけ・バックアップ・旧工房のデータは取り込めない、を説明する', /この端末のブラウザの中にだけ/.test(guide) && /バックアップを書き出す/.test(guide) && /衣装プロンプト工房/.test(guide));
+    check('使い方の画面は #guide', (await page.evaluate(() => location.hash)) === '#guide');
+    await page.locator('#main nav a').nth(3).click();
+    check('目次から節へ移れる（ハッシュは変えない）', (await page.evaluate(() => location.hash)) === '#guide' && (await page.evaluate(() => document.activeElement && document.activeElement.id)) === 'g-backup');
+    await click(page, 'guide:back');
 
     /* ---------- 部位：保存して、別の衣装に付ける ---------- */
     await click(page, 'start:new');
@@ -198,8 +208,11 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
     const all = await page.evaluate(() => window.costumeBuilder.lib.entries);
     const backup = backupText ? JSON.parse(backupText) : null;
     check('バックアップには全件（ゴミ箱を含む）が入る', backup && backup.format === 'costume-builder.library' && backup.entries.length === all.length);
-    check('書き出した日時を記録し、変更なしになる', await waitLib(page, () => { const b = window.costumeBuilder.lib.info.backup; return b && b.lastBackupAt && !b.changedSinceBackup; }));
-    await click(page, 'ed:cancel');
+    check('ファイルの保存を確かめる前は、バックアップを記録しない', await page.evaluate(() => { const b = window.costumeBuilder.lib.info.backup; return !b || !b.lastBackupAt; }));
+    check('保存できたかを確かめる', (await page.locator('[data-k="lib:export:done"]').count()) === 1);
+    await layout(page, '書き出しの確認');
+    await click(page, 'lib:export:done');
+    check('「保存できた」で書き出した日時を記録し、変更なしになる', await waitLib(page, () => { const b = window.costumeBuilder.lib.info.backup; return b && b.lastBackupAt && !b.changedSinceBackup; }));
     check('最後のバックアップを画面に出す', /最後のバックアップ/.test(await k(page, 'lib:backupinfo').textContent()));
 
     // 別の端末（新しいコンテキスト）へ読み込む
@@ -256,6 +269,18 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
       await ctx2.close();
     }
 
+    /* 「できなかった」と「内容を表示」：選択して手動でコピーできる */
+    const lastBefore = await page.evaluate(() => window.costumeBuilder.lib.info.backup.lastBackupAt);
+    await page.waitForTimeout(1100); // 日時が変われば分かるように、記録の時刻をずらす
+    await click(page, 'lib:backup');
+    await click(page, 'lib:export:file');
+    await click(page, 'lib:export:failed');
+    const shown = await k(page, 'lib:export:text').inputValue();
+    check('保存できなかったときは内容を表示し、そのまま読み込める形', (() => { try { return JSON.parse(shown).entries.length === all.length; } catch { return false; } })());
+    check('「できなかった」ではバックアップを記録しない（日時は前のまま）', (await page.evaluate(() => window.costumeBuilder.lib.info.backup.lastBackupAt)) === lastBefore);
+    await layout(page, '書き出し：内容の表示');
+    await click(page, 'ed:cancel');
+
     /* ---------- 衣装セットのJSON ---------- */
     await click(page, 'lib:exportoutfit');
     const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), click(page, 'lib:export:file')]);
@@ -275,6 +300,55 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
       check('入れ替えは「元に戻す」で戻せる', (await store(page)).garments.length === 0);
     }
     check('ページのエラーなし（ライブラリの画面）', !errors.length, errors.join(' | '));
+    await ctx.close();
+  }
+
+  /* ---------- 検証版：本番と同じ origin でも保存領域が重ならない ---------- */
+  setCurrent('library-staging');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(origin + '/costume-builder-staging/');
+    await page.waitForFunction(() => window.costumeBuilder && window.costumeBuilder.lib.loaded);
+    check('検証版は画面上部に「検証版」と出す', (await page.locator('[data-k="banner:staging"]').count()) === 1);
+    check('検証版は検索に載せない（noindex）', (await page.locator('meta[name="robots"]').getAttribute('content')) === 'noindex, nofollow');
+    await page.evaluate(async () => {
+      const F = await import('/costume-builder-staging/src/library/save.js');
+      const O = await import('/costume-builder-staging/src/model/ops.js');
+      const S = await import('/costume-builder-staging/src/model/schema.js');
+      let o = O.setPaletteRole(S.createOutfit(), 'primary', { colorId: 'navy' });
+      await window.costumeBuilder.library.repo.create(F.makePaletteEntry(o, { name: '検証版の配色' }));
+      window.costumeBuilder.commit(O.addGarment(window.costumeBuilder.store.get(), 'cb_dress').outfit, '追加');
+    });
+    await page.waitForTimeout(500);
+    const st = await page.evaluate(async () => ({ keys: Object.keys(localStorage), dbs: (await indexedDB.databases()).map((d) => d.name) }));
+    check('検証版の保存は costumeBuilderStaging. の名前空間だけ', st.keys.filter((x) => x.startsWith('costumeBuilder')).every((x) => x.startsWith('costumeBuilderStaging.')) && st.dbs.includes('costumeBuilderStaging.library') && !st.dbs.includes('costumeBuilder.library'), JSON.stringify(st));
+    await page.goto(origin + '/costume-builder/');
+    await page.waitForFunction(() => window.costumeBuilder && window.costumeBuilder.lib.loaded);
+    check('本番には検証版の設計も保存品も出ない', (await page.evaluate(() => window.costumeBuilder.lib.entries.length)) === 0 && (await page.evaluate(() => window.costumeBuilder.store.get().garments.length)) === 0);
+    check('本番には「検証版」の表示を出さない', (await page.locator('[data-k="banner:staging"]').count()) === 0);
+    await ctx.close();
+  }
+
+  /* ---------- 埋め込み表示（ダウンロードを許可しないサンドボックスの枠）：claude.ai のプレビューと同じ制約 ---------- */
+  setCurrent('library-embedded');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, acceptDownloads: true, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.setContent(`<iframe id="f" src="${origin}/costume-builder/" sandbox="allow-scripts allow-same-origin allow-forms" style="width:100vw;height:100vh;border:0"></iframe>`);
+    const frame = await (await page.waitForSelector('#f')).contentFrame();
+    await frame.waitForFunction(() => window.costumeBuilder && window.costumeBuilder.lib.loaded);
+    await frame.evaluate(async () => { const F = await import('/costume-builder/tests/unit/library-fixtures.mjs'); await window.costumeBuilder.library.repo.create(F.paletteEntry('2026-12-08T00:00:00.000Z')); });
+    await frame.waitForFunction(() => window.costumeBuilder.lib.entries.length === 1);
+    await frame.evaluate(() => window.costumeBuilder.go('library'));
+    await frame.locator('[data-k="lib:backup"]').click();
+    check('埋め込み表示では、ファイル保存が働かないことがあると示す', (await frame.locator('[data-k="lib:export:embedded"]').count()) === 1);
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 2500 }).catch(() => null), frame.locator('[data-k="lib:export:file"]').click()]);
+    check('（再現）ダウンロードを許可しない枠ではファイルが保存されない', !dl);
+    check('保存されなかったのに、成功の表示やバックアップの記録をしない', await frame.evaluate(() => { const b = window.costumeBuilder.lib.info.backup; return (!b || !b.lastBackupAt) && !/書き出しました|記録しました/.test(document.querySelector('#toast').textContent); }));
+    await frame.locator('[data-k="lib:export:failed"]').click();
+    const text = await frame.locator('[data-k="lib:export:text"]').inputValue();
+    check('予備の「内容を表示」から、そのまま読み込める JSON を取り出せる', (() => { try { return JSON.parse(text).entries.length === 1; } catch { return false; } })());
     await ctx.close();
   }
 
@@ -335,6 +409,16 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
     await click(page, 'toast:librestore');
     check('まとめて移したものも通知から戻せる', await waitLib(page, () => window.costumeBuilder.lib.entries.every((e) => e.trashedAt === null)));
     await shots(page, 'lib-06-many');
+    // 読めない保存品（新しい版のデータ）は一覧に出さず、件数を知らせる。消さない
+    await page.evaluate(() => new Promise((res, rej) => {
+      const q = indexedDB.open('costumeBuilder.library');
+      q.onsuccess = () => { const db = q.result; const tx = db.transaction('entries', 'readwrite');
+        tx.objectStore('entries').put({ format: 'costume-builder.library-entry', schemaVersion: 99, id: 'lib_future0001', kind: 'part', name: '未来の保存品' });
+        tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => rej(tx.error); };
+    }));
+    await page.evaluate(() => window.costumeBuilder.refreshLibrary());
+    check('読めない保存品の件数を知らせる', /読み込めない保存品が 1 件/.test(await k(page, 'lib:invalid').textContent().catch(() => '')));
+    check('読めない保存品は消さない', await page.evaluate(() => new Promise((res) => { const q = indexedDB.open('costumeBuilder.library'); q.onsuccess = () => { const g = q.result.transaction('entries').objectStore('entries').get('lib_future0001'); g.onsuccess = () => { q.result.close(); res(!!g.result); }; }; })));
     check('ページのエラーなし（200件）', !errors.length, errors.join(' | '));
     await ctx.close();
   }

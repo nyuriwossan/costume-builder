@@ -1,13 +1,14 @@
 /* 保存の窓口。costumeBuilder. で始まるキー以外は読み書き・削除できない。
  * 旧工房（cpw: / cpw. のキー）と同じoriginで動いても、互いの保存領域に触れないための防壁。
  * clear() は提供しない。 */
-export const NAMESPACE = 'costumeBuilder.';
+import { NAMESPACE } from './env.js';
+export { NAMESPACE };
 export const KEYS = Object.freeze({
-  draft: 'costumeBuilder.v1.draft',
-  prefs: 'costumeBuilder.v1.prefs',
+  draft: NAMESPACE + 'v1.draft',
+  prefs: NAMESPACE + 'v1.prefs',
   /* ライブラリ（IndexedDB）を一度でも開けたことの印。開けなくなったときに、無断でメモリ版へ切り替えないための判断に使う */
-  libraryMarker: 'costumeBuilder.v1.libraryMarker',
-  probe: 'costumeBuilder.v1.__probe__'
+  libraryMarker: NAMESPACE + 'v1.libraryMarker',
+  probe: NAMESPACE + 'v1.__probe__'
 });
 
 function guard(key) {

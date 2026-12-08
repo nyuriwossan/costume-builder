@@ -9,7 +9,7 @@
 import { NAMESPACE } from '../core/storage.js';
 import { classifyError, failure, LibraryError } from './errors.js';
 
-export const LIBRARY_DB = 'costumeBuilder.library';
+export const LIBRARY_DB = NAMESPACE + 'library';
 export const LIBRARY_DB_VERSION = 1;
 const STATE_KEY = 'state';
 const OPEN_TIMEOUT_MS = 8000;

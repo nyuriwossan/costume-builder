@@ -8,6 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './server.mjs';
+import { execFileSync } from 'node:child_process';
 import { runLibraryChecks } from './library-checks.mjs';
 import { runLibraryUiChecks } from './library-ui-checks.mjs';
 
@@ -18,7 +19,10 @@ const legacyDir = opt('--legacy');
 const only = opt('--only'); // 'library'（ライブラリ全体）／'library-ui'（画面だけ）に絞って実行する（開発中の確認用）
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 if (shots) mkdirSync(shots, { recursive: true });
-const { server, origin } = await serve({ root, legacyDir });
+// 検証版（別の名前空間）を作り、本番と同じ origin の /costume-builder-staging/ に置く（保存領域が重ならないことの検証用）
+const stagingDir = resolve(root, 'test-results/staging-site');
+execFileSync(process.execPath, [resolve(root, 'tools/build-site.mjs'), '--edition', 'staging', '--out', stagingDir], { stdio: 'ignore' });
+const { server, origin } = await serve({ root, legacyDir, extra: [['/costume-builder-staging/', stagingDir]] });
 const engine = process.env.CB_ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch(opt('--browser') || process.env.CB_BROWSER ? { executablePath: opt('--browser') || process.env.CB_BROWSER } : {});
 const results = [];

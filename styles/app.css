@@ -245,6 +245,17 @@ body.sheet-open .toast { bottom: auto; top: calc(10px + env(safe-area-inset-top)
 body:not(.sheet-open):not([data-route="board"]) .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 
 /* ---------- PC：左に構成、中央に裁断台、右に編集面 ---------- */
+/* ---------- 使い方 ---------- */
+.guide-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; }
+.guide-toc a { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
+.guide-sec { margin: 0 0 20px; }
+.guide-h { font: 600 18px/1.4 var(--serif); margin: 0 0 6px; scroll-margin-top: 72px; }
+.guide-list { margin: 0 0 8px; padding-left: 1.4em; }
+.guide-list li { margin: 0 0 6px; }
+.guide-version { font-size: 13px; color: var(--ink-soft); }
+.banner--staging { background: #E9E1F5; border-bottom-color: #C9B8E6; font-weight: 600; }
+.lib-foot { display: grid; gap: 8px; }
+
 /* ---------- ライブラリ ---------- */
 .lib-status { margin: 4px 0 14px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--white); }
 .lib-status p { margin: 0 0 4px; font-size: 14px; }
@@ -276,6 +287,9 @@ body:not(.sheet-open):not([data-route="board"]) .toast { bottom: calc(16px + env
 .lib-conflicts .deco-text { display: flex; flex-direction: column; margin: 0 0 4px; }
 .lib-foot { margin-top: 20px; }
 .output--small { font-size: 13px; max-height: 40vh; overflow: auto; margin: 6px 0; }
+.export-text { width: 100%; font: 16px/1.4 ui-monospace, Menlo, monospace; padding: 8px; border-radius: 10px; border: 1px solid var(--ink-soft); background: var(--white); color: var(--ink); }
+.export-confirm { padding: 10px 12px; border-radius: 12px; background: var(--paper-2); }
+.export-confirm p { margin: 0 0 6px; }
 .file-btn { display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 8px 0; }
 .file-btn:focus-within { outline: 3px solid var(--chalk); outline-offset: 2px; }
 .select-label textarea { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--ink-soft); background: var(--white); font: inherit; font-size: 16px; color: var(--ink); resize: vertical; }

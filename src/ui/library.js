@@ -359,31 +359,65 @@ function confirmSheet(app, ed) {
       { class: 'btn ' + (ed.danger ? 'btn--danger' : 'btn--ink'), 'data-k': 'lib:confirm' })] });
 }
 
-/* ---------- 書き出しシート ---------- */
+/* ---------- 書き出しシート ----------
+ * ブラウザからは「ファイルが本当に保存されたか」「コピーした内容を保管したか」を知る方法がない。
+ * そのため、成功の表示とバックアップの記録は、利用者が「保存できた」を押したときだけ行う。
+ * 埋め込み表示（claude.ai のプレビューなど）ではファイルの保存が拒否されることがあるので、
+ * 予備として「内容を表示」（選択して手動でコピー）を用意する。 */
+const isEmbedded = () => { try { return window.top !== window.self; } catch { return true; } };
 function exportSheet(app, ed) {
-  const now = new Date();
-  let data, label, fileKind;
-  if (ed.scope === 'outfit') { data = buildOutfitExport(app.store.get()); label = '作業中の衣装セット'; fileKind = 'outfit'; }
-  else {
-    const list = ed.scope === 'all' ? entries(app) : entries(app).filter((e) => ed.ids.includes(e.id));
-    data = buildLibraryExport(list, { scope: ed.scope === 'all' ? 'all' : ed.scope === 'one' ? 'one' : 'selection', now: now.toISOString() });
-    label = ed.scope === 'all' ? `ライブラリ全体（${list.length}件。ゴミ箱を含む）` : `${list.length}件の保存品`;
-    fileKind = ed.scope === 'all' ? 'library' : 'items';
+  if (!ed.made) {
+    const now = new Date();
+    let data, label, fileKind;
+    if (ed.scope === 'outfit') { data = buildOutfitExport(app.store.get()); label = '作業中の衣装セット'; fileKind = 'outfit'; }
+    else {
+      const list = ed.scope === 'all' ? entries(app) : entries(app).filter((e) => ed.ids.includes(e.id));
+      data = buildLibraryExport(list, { scope: ed.scope === 'all' ? 'all' : ed.scope === 'one' ? 'one' : 'selection', now: now.toISOString() });
+      label = ed.scope === 'all' ? `ライブラリ全体（${list.length}件。ゴミ箱を含む）` : `${list.length}件の保存品`;
+      fileKind = ed.scope === 'all' ? 'library' : 'items';
+    }
+    const text = JSON.stringify(data, null, 2);
+    // 書き出しの内容は、シートを開いた時点のもので固定する（確認の途中で中身が変わらないように）
+    ed.made = { text, label, at: now.toISOString(), name: exportFileName(fileKind, now), bytes: new Blob([text]).size };
   }
-  const text = JSON.stringify(data, null, 2);
-  const bytes = new Blob([text]).size;
-  const name = exportFileName(fileKind, now);
-  const done = async (how) => {
-    if (ed.scope === 'all') { const r = await app.library.repo.markBackedUp(now.toISOString()); if (r && r.ok) app.refreshLibrary(); }
-    app.toast(how === 'copy' ? 'JSONをコピーしました。メモアプリなどに貼り付けて保管してください。' : `「${name}」を書き出しました。保存先を確認してください。`);
+  const { text, label, name, bytes, at } = ed.made;
+  const confirmDone = async () => {
+    if (ed.scope === 'all') {
+      const r = await app.library.repo.markBackedUp(at);
+      if (r && r.ok) { app.toast('バックアップを記録しました'); app.refreshLibrary(); }
+      else app.toast((r && r.messageJa) || 'バックアップの日時を記録できませんでした。', { error: true });
+    } else app.toast('書き出しました');
+    back(app, ed);
   };
-  return sheet(app, { title: ed.scope === 'all' ? 'バックアップを書き出す' : 'JSONに書き出す', body: [
+  const body = [
     h('p', { text: `${label}・${fmtBytes(bytes)}` }),
-    h('p', { class: 'field-note', text: 'iPhone では、保存先を選ぶ画面が出たら「“ファイル”に保存」を選んでください。うまく保存できないときは「コピー」で、メモアプリなどに貼り付けて保管できます。' }),
-    ed.scope === 'all' ? h('p', { class: 'field-note', text: '別の端末やブラウザへ移すときも、このファイルを「読み込む」で取り込めます。' }) : null,
-    button('ファイルとして保存', () => { downloadText(name, text); done('file'); }, { class: 'btn btn--ink btn--wide', 'data-k': 'lib:export:file' }),
-    button('コピー', async () => { if (await copyText(text)) done('copy'); else app.toast('コピーできませんでした。「ファイルとして保存」を使ってください。', { error: true }); }, { class: 'btn btn--wide', 'data-k': 'lib:export:copy' })
-  ], actions: [backBtn(app, ed, '閉じる')] });
+    isEmbedded() ? h('p', { class: 'field-note field-note--strong', 'data-k': 'lib:export:embedded', text: 'いまは埋め込み表示で開いているため、「ファイルとして保存」が働かないことがあります。その場合は「コピー」か「内容を表示」を使ってください。' }) : null,
+    h('p', { class: 'field-note', text: 'iPhone では、保存先を選ぶ画面が出たら「“ファイル”に保存」を選んでください。' }),
+    ed.scope === 'all' ? h('p', { class: 'field-note', text: '別の端末やブラウザへ移すときも、このファイルを「読み込む」で取り込めます。保存できたことを確かめてから「保存できた」を押すと、バックアップの日時を記録します。' }) : null,
+    button('ファイルとして保存', () => { downloadText(name, text); reEdit(app, (x) => { x.stage = 'confirm'; x.how = 'file'; }); }, { class: 'btn btn--ink btn--wide', 'data-k': 'lib:export:file' }),
+    button('コピー', async () => {
+      if (await copyText(text)) reEdit(app, (x) => { x.stage = 'confirm'; x.how = 'copy'; });
+      else { app.toast('コピーできませんでした。「内容を表示」から選択してコピーしてください。', { error: true }); reEdit(app, (x) => { x.showText = true; }); }
+    }, { class: 'btn btn--wide', 'data-k': 'lib:export:copy' }),
+    button(ed.showText ? '内容を隠す' : '内容を表示（選択して手動でコピー）', () => reEdit(app, (x) => { x.showText = !x.showText; }), { class: 'btn btn--wide', 'data-k': 'lib:export:show', 'aria-expanded': String(!!ed.showText) })
+  ];
+  if (ed.showText) {
+    const ta = h('textarea', { class: 'export-text', readonly: true, rows: '8', 'aria-label': '書き出す内容（JSON）', 'data-k': 'lib:export:text' });
+    ta.value = text;
+    body.push(h('div', { class: 'field' }, ta,
+      button('すべて選択', () => { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); }, { class: 'btn btn--sm', 'data-k': 'lib:export:selectall' }),
+      h('p', { class: 'field-note', text: '選択してコピーし、メモアプリなどに貼り付けて保管してください。保管したら「保存できた」を押します。' }),
+      ed.stage === 'confirm' ? null : button('保存できた', confirmDone, { class: 'btn btn--sm', 'data-k': 'lib:export:done2' })));
+  }
+  if (ed.stage === 'confirm') {
+    body.push(h('div', { class: 'field export-confirm', role: 'group', 'aria-label': '保存できたかの確認' },
+      h('p', { text: ed.how === 'copy' ? 'コピーしました。メモアプリなどに貼り付けて、保管できましたか？' : '保存の画面が開いて、ファイルを保存できましたか？' }),
+      h('div', { class: 'lib-field-actions' },
+        button('保存できた', confirmDone, { class: 'btn btn--ink', 'data-k': 'lib:export:done' }),
+        button('できなかった', () => reEdit(app, (x) => { x.stage = null; x.showText = true; x.failed = true; }), { class: 'btn', 'data-k': 'lib:export:failed' }))));
+  }
+  if (ed.failed) body.push(h('p', { class: 'field-note field-note--strong', role: 'status', text: 'この表示ではファイルの保存が許可されていない可能性があります。「コピー」か、上の内容を選択してコピーしてください。' }));
+  return sheet(app, { title: ed.scope === 'all' ? 'バックアップを書き出す' : 'JSONに書き出す', k: 'export', body, actions: [backBtn(app, ed, '閉じる')] });
 }
 export function downloadText(name, text) {
   const blob = new Blob([text], { type: 'application/json' });
@@ -556,6 +590,7 @@ export function renderLibrary(app) {
     h('p', {}, h('b', { text: status === 'temporary' ? '一時保存（再読み込みで消えます）' : 'この端末のブラウザに保存' }), persistJa ? '　' + persistJa : ''),
     h('p', { class: 'field-note', text: `衣装設計工房のデータ：${fmtBytes(info.bytes || 0)}（${counts.all + counts.trash}件）` + (info.estimate ? `／このサイト全体の推定使用量：${fmtBytes(info.estimate.usage)}（ほかの工房を含む）` : '') }),
     h('p', { class: 'field-note', 'data-k': 'lib:backupinfo', text: info.backup ? (info.backup.lastBackupAt ? `最後のバックアップ：${fmtDate(info.backup.lastBackupAt)}${info.backup.changedSinceBackup ? '（その後に変更があります）' : '（その後の変更はありません）'}` : (counts.all + counts.trash ? 'まだバックアップを書き出していません。' : '')) : '' }),
+    info.invalid ? h('p', { class: 'field-note field-note--strong', 'data-k': 'lib:invalid', text: `読み込めない保存品が ${info.invalid} 件あります（形が壊れているか、この工房より新しい版のデータです）。一覧には出していませんが、消してはいません。` }) : null,
     status === 'persistent' && info.persist !== 'granted' ? h('p', { class: 'field-note', text: 'ブラウザの保存は、容量や設定によって消えることがあります。大切な保存品は、ときどきバックアップを書き出してください。iPhone では、ホーム画面に追加して使うと消えにくくなります（保証ではありません）。' }) : null,
     h('div', { class: 'lib-status-actions' },
       button('バックアップを書き出す', () => app.openEditor({ kind: 'libExport', scope: 'all' }, 'lib:backup'), { class: 'btn btn--sm', 'data-k': 'lib:backup', disabled: !(counts.all + counts.trash) }),
@@ -618,6 +653,7 @@ export function renderLibrary(app) {
     list.length ? h('ul', { class: 'lib-list' }, cards) : h('p', { class: 'empty', text: emptyText }),
     list.length > shown.length ? button(`さらに表示（残り ${list.length - shown.length}）`, () => set({ limit: L.limit + PAGE_SIZE }), { class: 'btn more-btn', 'data-k': 'lib:more' }) : null,
     h('div', { class: 'lib-foot' },
+      button('保存とバックアップについて（使い方）', () => app.go('guide'), { class: 'btn btn--wide', 'data-k': 'lib:guide' }),
       button('作業中の衣装セットをJSONに書き出す', () => app.openEditor({ kind: 'libExport', scope: 'outfit' }, 'lib:exportoutfit'), { class: 'btn btn--wide', 'data-k': 'lib:exportoutfit', disabled: !app.store.get().garments.length }))
   ];
 }

@@ -16,6 +16,7 @@ import { migrateEntry, validateEntry, newLibraryId, normalizeName, ENTRY_FORMAT 
 import { vocabularyIssues } from './reuse.js';
 import { validateOutfit, FORMAT as OUTFIT_FORMAT, SCHEMA_VERSION as OUTFIT_VERSION, clone } from '../model/schema.js';
 import { VOCAB_STAMP } from '../catalog/index.js';
+import { APP_VERSION } from '../core/version.js';
 
 export const LIBRARY_FORMAT = 'costume-builder.library';
 export const LIBRARY_SCHEMA_VERSION = 1;
@@ -27,7 +28,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 /** 保存品の束を作る。scope: 'all'（全件のバックアップ）| 'selection' | 'one' */
 export function buildLibraryExport(entries, { scope = 'all', now = new Date().toISOString() } = {}) {
-  return { format: LIBRARY_FORMAT, schemaVersion: LIBRARY_SCHEMA_VERSION, app: APP_NAME, exportedAt: now, scope, vocab: { ...VOCAB_STAMP }, entries: clone(entries) };
+  return { format: LIBRARY_FORMAT, schemaVersion: LIBRARY_SCHEMA_VERSION, app: APP_NAME, appVersion: APP_VERSION, exportedAt: now, scope, vocab: { ...VOCAB_STAMP }, entries: clone(entries) };
 }
 /** 衣装セット1つの書き出し（そのままの形） */
 export const buildOutfitExport = (outfit) => clone(outfit);

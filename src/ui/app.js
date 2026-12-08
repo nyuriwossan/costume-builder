@@ -13,6 +13,8 @@ import { renderEditor, editorAlive } from './editors.js';
 import { renderPreview } from './preview.js';
 import { openLibrary, entryBytes, persistenceState, requestPersistence, originEstimate } from '../library/index.js';
 import { renderLibrary, renderLibrarySheet } from './library.js';
+import { renderGuide } from './guide.js';
+import { EDITION } from '../core/env.js';
 import { PAGE_SIZE } from '../library/query.js';
 
 const DESKTOP = '(min-width: 1024px)';
@@ -41,7 +43,7 @@ export function startApp(root) {
 
   const app = {
     store, storage, prefs,
-    ui: { route: location.hash === '#library' ? 'library' : hasDraft ? 'board' : 'start', editor: null,
+    ui: { route: location.hash === '#library' ? 'library' : location.hash === '#guide' ? 'guide' : hasDraft ? 'board' : 'start', editor: null,
       lib: { tab: 'all', q: '', tags: [], partType: null, accGroup: null, sort: 'updated', limit: PAGE_SIZE, select: false, selected: [], bulkTag: '', tagsOpen: false }, folded: {}, moreOpen: {}, activeGarment: null, pick: { query: '', group: null, style: null, mode: 'new' },
       expand: {}, saveState: storageOk ? 'idle' : 'unavailable', saveMessage: storageOk ? '' : 'このブラウザでは保存できないため、閉じると設計は消えます。', banner: loadNote, toast: null },
     isDesktop: () => window.matchMedia(DESKTOP).matches,
@@ -94,7 +96,7 @@ export function startApp(root) {
     go(route, patch = {}) {
       Object.assign(app.ui, patch, { route, editor: null });
       app._sheetPushed = false;
-      const hash = { start: '#start', pick: '#pick', board: '#board', preview: '#preview', library: '#library' }[route] || '#start';
+      const hash = { start: '#start', pick: '#pick', board: '#board', preview: '#preview', library: '#library', guide: '#guide' }[route] || '#start';
       if (location.hash !== hash) history.pushState({}, '', hash);
       render();
       window.scrollTo(0, 0);
@@ -131,8 +133,9 @@ export function startApp(root) {
       try {
         const list = await lib.repo.list({ trash: 'include' });
         const backup = await lib.repo.backupStatus();
+        const scan = await lib.repo.scan(); // 読めない保存品（壊れている・新しい版）は一覧に出さず、件数だけ知らせる
         if (seq !== app._libSeq) return;
-        app.lib = { ...app.lib, loaded: true, entries: list, error: null, info: { ...app.lib.info, backup, bytes: list.reduce((n, e) => n + entryBytes(e), 0) } };
+        app.lib = { ...app.lib, loaded: true, entries: list, error: null, info: { ...app.lib.info, backup, invalid: scan.invalid.length, bytes: list.reduce((n, e) => n + entryBytes(e), 0) } };
       } catch (e) {
         if (seq !== app._libSeq) return;
         app.lib = { ...app.lib, loaded: true, error: (e && e.messageJa) || 'ライブラリを読み込めませんでした。' };
@@ -172,7 +175,7 @@ export function startApp(root) {
   window.addEventListener('popstate', () => {
     if (app._skipPop) { app._skipPop = false; return; }
     if (app.ui.editor || app._sheetPushed) { app._sheetPushed = false; app.closeEditor({ fromHistory: true }); return; }
-    const route = { '#pick': 'pick', '#board': 'board', '#preview': 'preview', '#library': 'library' }[location.hash] || (store.get().garments.length ? 'board' : 'start');
+    const route = { '#pick': 'pick', '#board': 'board', '#preview': 'preview', '#library': 'library', '#guide': 'guide' }[location.hash] || (store.get().garments.length ? 'board' : 'start');
     app.ui.route = route; render();
   });
   window.addEventListener('keydown', (e) => {
@@ -215,12 +218,12 @@ export function startApp(root) {
   function renderHeader() {
     const o = store.get();
     const status = { idle: '', saved: '自動保存しました', error: '保存できませんでした', unavailable: '保存できない環境です' }[app.ui.saveState];
-    if (app.ui.route === 'library') {
-      // ライブラリの画面：裁断台の「元に戻す」はライブラリの操作を含まないため、ここには出さない
+    if (app.ui.route === 'library' || app.ui.route === 'guide') {
+      // ライブラリ・使い方の画面：裁断台の「元に戻す」はライブラリの操作を含まないため、ここには出さない
       const toBoard = o.garments.length > 0;
       fill(header,
         button('←', () => app.go(toBoard ? 'board' : 'start'), { class: 'btn btn--icon', 'aria-label': toBoard ? '裁断台へ戻る' : 'はじめの画面へ戻る', 'data-k': 'top:back' }),
-        h('div', { class: 'top-title' }, h('span', { class: 'brand', text: 'ライブラリ' })));
+        h('div', { class: 'top-title' }, h('span', { class: 'brand', text: app.ui.route === 'library' ? 'ライブラリ' : '使い方' })));
       return;
     }
     fill(header,
@@ -235,7 +238,7 @@ export function startApp(root) {
   }
   function renderBanner() {
     const msgs = [app.ui.banner, app.ui.saveState !== 'saved' && app.ui.saveMessage].filter(Boolean);
-    fill(banner, libraryNotice(), ...msgs.map((m) => h('p', { class: 'banner', role: 'alert', text: m })));
+    fill(banner, EDITION === 'staging' ? h('p', { class: 'banner banner--staging', 'data-k': 'banner:staging', text: '検証版です。本番とは別の保存領域を使います。ここで作った設計や保存品は、本番には表示されません。' }) : null, libraryNotice(), ...msgs.map((m) => h('p', { class: 'banner', role: 'alert', text: m })));
   }
   /** ライブラリが端末に保存されていないときの常設の表示（通常の永続保存と区別する）。閉じるボタンは置かない */
   function libraryNotice() {
@@ -273,7 +276,7 @@ export function startApp(root) {
     renderHeader();
     renderBanner();
     fill(outline, ...(route === 'board' ? renderOutline(app) : []));
-    main.replaceChildren(...({ start: renderStart, pick: renderPick, board: renderBoard, preview: renderPreview, library: renderLibrary }[route] || renderStart)(app).filter(Boolean));
+    main.replaceChildren(...({ start: renderStart, pick: renderPick, board: renderBoard, preview: renderPreview, library: renderLibrary, guide: renderGuide }[route] || renderStart)(app).filter(Boolean));
     // 右パネル（PC）／ボトムシート（スマホ）
     if (app.ui.editor) {
       side.setAttribute('role', sheetOpen ? 'dialog' : 'region');
