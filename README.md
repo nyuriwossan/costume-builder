@@ -8,6 +8,8 @@
 
 Phase 2（小物・重ね着の確認と解除・確認事項・取り付け先からの色と素材の継承・HSVピッカー）まで実装済み。公開・mainへの反映はしていません。
 
+- [引き継ぎ文書](docs/HANDOFF.md)（作業の再開はここから）
+- [Phase 3 計画](docs/PHASE3_PLAN.md)
 - [Phase 2 報告](docs/PHASE2_REPORT.md)／[Phase 1 報告](docs/PHASE1_REPORT.md)／[Phase 0 報告](docs/PHASE0_REPORT.md)
 - [データモデルと生成の仕様](docs/DATA_MODEL.md)
 - [追加語彙一覧（自動生成）](docs/VOCABULARY_ADDITIONS.md)
