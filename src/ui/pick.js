@@ -2,6 +2,8 @@
 import { h, button } from './dom.js';
 import { catalog, searchGarments, getKind, getGarment } from '../catalog/index.js';
 import * as O from '../model/ops.js';
+import { savedOf, openUse } from './library.js';
+import { filterEntries, sortEntries, entrySummary } from '../library/query.js';
 
 const PAGE = 24;
 
@@ -30,11 +32,33 @@ export function renderPick(app) {
     }
   }
 
+  // 保存した衣装（単品）：追加・新規のときだけ。カタログと同じ検索語で絞る
+  const savedAll = p.mode === 'change' ? [] : savedOf(app, 'garment');
+  const source = savedAll.length && p.source === 'saved' ? 'saved' : 'catalog';
+  const sourceTabs = savedAll.length ? h('div', { class: 'seg seg--tabs', role: 'group', 'aria-label': '選ぶ元' },
+    button('カタログ', () => set({ source: 'catalog' }), { 'aria-pressed': String(source === 'catalog'), 'data-k': 'pick:src:catalog' }),
+    button(`保存した衣装（${savedAll.length}）`, () => set({ source: 'saved' }), { 'aria-pressed': String(source === 'saved'), 'data-k': 'pick:src:saved' })) : null;
+  if (source === 'saved') {
+    const saved = sortEntries(filterEntries(savedAll, { q: p.query }), 'updated');
+    const shownSaved = saved.slice(0, p.limit || PAGE);
+    return [h('section', { class: 'pick' },
+      h('h1', { class: 'page-title', tabindex: '-1' }, title), sourceTabs,
+      h('label', { class: 'search' }, h('span', { class: 'visually-hidden', text: '保存した衣装を検索' }),
+        h('input', { type: 'search', placeholder: '名前・タグ・中身で検索', value: p.query, 'data-k': 'pick:q', oninput: (e) => { p.query = e.target.value; p.limit = PAGE; app.render(); } })),
+      h('p', { class: 'result-count', 'aria-live': 'polite', text: `${saved.length}件` }),
+      saved.length ? h('ul', { class: 'cards' }, shownSaved.map((e) => h('li', {},
+        button([h('strong', { text: e.name }), h('span', { class: 'card-meta', text: entrySummary(e) }), e.tags.length ? h('span', { class: 'card-meta', text: e.tags.map((t) => '#' + t).join(' ') }) : null],
+          () => openUse(app, e, {}, 'pick:saved:' + e.id), { class: 'pick-card', 'data-k': 'pick:saved:' + e.id })))) :
+        h('p', { class: 'empty', text: '見つかりませんでした。' }),
+      saved.length > shownSaved.length ? button(`さらに表示（残り ${saved.length - shownSaved.length}）`, () => set({ limit: (p.limit || PAGE) + PAGE }), { class: 'btn more-btn', 'data-k': 'pick:more' }) : null)];
+  }
+
   const groups = [{ id: null, labelJa: 'すべて' }, ...catalog.garmentGroups];
   const styles = [{ id: null, labelJa: 'すべて' }, ...catalog.garmentStyles];
   return [
     h('section', { class: 'pick' },
       h('h1', { class: 'page-title', tabindex: '-1' }, title),
+      sourceTabs,
       target ? h('p', { class: 'field-note', text: `いまのベース：${getGarment(target.catalogId)?.labelJa || '不明'}。付けている部位のうち、新しいベースに合わないものは削除せず休止します。` }) : null,
       h('label', { class: 'search' }, h('span', { class: 'visually-hidden', text: '衣装を検索' }),
         h('input', { type: 'search', placeholder: '日本語・英語で検索（例：ブラウス、coat）', value: p.query, 'data-k': 'pick:q', 'data-autofocus': true,

@@ -7,6 +7,7 @@ import { partSummaryJa } from '../gen/compose.js';
 import * as O from '../model/ops.js';
 import { swatchStyle } from './widgets.js';
 import { clone } from '../model/schema.js';
+import { openSave } from './library.js';
 
 const AREA_ORDER = catalog.partAreas.map((a) => a.id);
 const TYPE_ORDER = catalog.partTypes.map((p) => p.id);
@@ -197,10 +198,12 @@ export function renderBoard(app) {
   return [
     h('h1', { class: 'visually-hidden', tabindex: '-1', text: '裁断台' }),
     paletteStrip(app),
-    o.garments.length > 1 || act.length || kept.length ? h('div', { class: 'board-tools' },
+    h('div', { class: 'board-tools' },
+      button('衣装セットを保存', () => openSave(app, { kind: 'outfit' }, 'board:libsave'), { class: 'btn tool-btn', 'data-k': 'board:libsave', disabled: !o.garments.length }),
+      button('ライブラリ', () => app.go('library'), { class: 'btn tool-btn', 'data-k': 'board:library' }),
       o.garments.length > 1 ? button(`重ね着の確認（${o.layering.length}）`, () => app.openEditor({ kind: 'layerall' }, 'board:layers'), { class: 'btn tool-btn', 'data-k': 'board:layers' }) : null,
       act.length || kept.length ? button(act.length ? `確認事項 ${act.length}件` : '確認事項なし（維持中あり）', () => app.openEditor({ kind: 'warnings' }, 'board:warn'),
-        { class: 'btn tool-btn' + (act.some((w) => w.severity === 'warning') ? ' tool-btn--warn' : ''), 'data-k': 'board:warn' }) : null) : null,
+        { class: 'btn tool-btn' + (act.some((w) => w.severity === 'warning') ? ' tool-btn--warn' : ''), 'data-k': 'board:warn' }) : null),
     o.garments.length ? null : h('p', { class: 'empty', text: 'まだ衣装がありません。下の「＋ 衣装を追加」からベースを選んでください。' }),
     ...o.garments.map((g, i) => garmentCard(app, g, i, o.garments.length)),
     h('div', { class: 'set-actions' },

@@ -11,6 +11,9 @@ import { partSummaryJa } from '../gen/compose.js';
 import { activeWarnings, keptWarnings, warningsFor } from '../model/warnings.js';
 import * as O from '../model/ops.js';
 import { clone } from '../model/schema.js';
+import { openSave, openPick, openUse, savedOf, librarySheetAlive } from './library.js';
+import { partEntryFits } from '../library/reuse.js';
+import { filterEntries, sortEntries, entrySummary } from '../library/query.js';
 
 const SIDE_JA = { both: '', left: '（左）', right: '（右）' };
 
@@ -52,6 +55,7 @@ const warningNotes = (app, iid) => {
 export function editorAlive(app) {
   const ed = app.ui.editor;
   if (!ed) return false;
+  if (ed.kind.startsWith('lib')) return librarySheetAlive(app, ed);
   const o = app.store.get();
   const hasG = (id) => o.garments.some((g) => g.iid === id);
   const hasA = (id) => (o.accessories || []).some((a) => a.iid === id);
@@ -136,6 +140,12 @@ function axisFields(app, def, draft, prefix = 'ax') {
   return out;
 }
 
+/* ---------- ライブラリへの入口（編集画面の中） ---------- */
+function libraryField(...buttons) {
+  const list = buttons.filter(Boolean);
+  return list.length ? h('div', { class: 'field lib-field' }, h('h3', { class: 'field-label', text: 'ライブラリ' }), h('div', { class: 'lib-field-actions' }, ...list)) : null;
+}
+
 /* ---------- パーツ ---------- */
 function partEditor(app, ed) {
   const g = garmentOf(app, ed.gIid);
@@ -146,7 +156,11 @@ function partEditor(app, ed) {
   const merged = pt.mergeIntoGarment || (pt.mergeIntoHead && entry && entry.en === pt.mergeIntoHead);
   const v = partValues(d);
   const { ui, setUi } = uiState(app);
-  const body = [h('p', { class: 'field-note', text: '選んだ項目をもう一度押すと、未設定に戻ります。設定しない項目は出力されません。' }), ed.isNew ? null : warningNotes(app, d.iid)];
+  const saved = savedOf(app, 'part', (e) => e.meta.partType === d.type && partEntryFits(e, g.catalogId).ok);
+  const body = [
+    ed.isNew && saved.length ? button(`保存した${pt.labelJa}から選ぶ（${saved.length}件）`, () => openPick(app, 'part', { gIid: g.iid, partType: d.type, side: d.side !== 'both' ? d.side : undefined }, null, { back: ed }),
+      { class: 'btn btn--wide lib-entry', 'data-k': 'ed:libpick' }) : null,
+    h('p', { class: 'field-note', text: '選んだ項目をもう一度押すと、未設定に戻ります。設定しない項目は出力されません。' }), ed.isNew ? null : warningNotes(app, d.iid)];
   if (merged) body.push(h('p', { class: 'field-note', text: 'この部位は衣服名にまとめて出力します（例：wide-leg trousers）。色・素材は「衣装を編集」で設定してください。' }));
   if (v.exclusive) body.push(h('p', { class: 'field-note field-note--strong', text: `「${v.exclusive.opt.labelJa}」を選んでいる間、ほかの項目は休止します（値は残ります）。` }));
   body.push(...axisFields(app, pt, d));
@@ -165,6 +179,9 @@ function partEditor(app, ed) {
     body.push(patternField({ k: 'pp', value: d.patterns, onChange: (p) => mutate(app, (e) => { e.draft.patterns = p; }) }));
   }
   body.push(decorationSection(app, ed, g, pt.labelJa));
+  if (!ed.isNew) body.push(libraryField(
+    button('この部位を保存', () => openSave(app, { kind: 'part', gIid: g.iid, pIid: d.iid, draft: clone(d) }, null, { back: ed }), { class: 'btn btn--sm', 'data-k': 'ed:libsave' }),
+    saved.length ? button(`保存した${pt.labelJa}に置き換える（${saved.length}件）`, () => openPick(app, 'part', { gIid: g.iid, partType: d.type, side: d.side, replaceIid: d.iid }, null, { back: ed }), { class: 'btn btn--sm', 'data-k': 'ed:libreplace' }) : null));
   const commit = () => {
     const ok = app.commit((o) => {
       if (ed.split) { const [L, R] = O.splitPartSides(ed.draft); return O.commitPartPair(o, ed.gIid, L, R); }
@@ -261,7 +278,16 @@ function accessoryPicker(app) {
   const grp = ui['acc:grp'] || null;
   const results = searchAccessories(q, { group: grp });
   const open = (t, opt) => app.openEditor({ kind: 'acc', draft: O.newAccessoryDraft(t.id, opt ? { [t.axes.find((a) => a.role === 'noun').key]: opt.id } : {}), isNew: true }, 'board:addacc');
+  const savedAll = savedOf(app, 'accessory');
+  const saved = sortEntries(filterEntries(savedAll, { q, accGroup: grp }), 'updated');
+  const ed = app.ui.editor;
+  const savedBlock = savedAll.length ? h('div', { class: 'field' }, h('h3', { class: 'field-label', text: `保存した小物（${saved.length}）` }),
+    saved.length ? h('ul', { class: 'acc-list' }, saved.slice(0, 4).map((e) => h('li', {},
+      button([h('strong', { text: e.name }), h('span', { class: 'card-meta', text: entrySummary(e) + (e.tags.length ? '・' + e.tags.map((x) => '#' + x).join(' ') : '') })],
+        () => openUse(app, e, {}, null, { back: ed }), { class: 'pick-card pick-card--row', 'data-k': 'acc:saved:' + e.id })))) : h('p', { class: 'field-note', text: '条件に合う保存した小物はありません。' }),
+    saved.length > 4 ? button(`保存した小物をすべて見る（${saved.length}件）`, () => openPick(app, 'accessory', {}, null, { back: ed }), { class: 'btn btn--sm', 'data-k': 'acc:saved:all' }) : null) : null;
   return shell(app, { title: '小物を追加', body: [
+    savedBlock,
     h('label', { class: 'search search--small' }, h('span', { class: 'visually-hidden', text: '小物を検索' }),
       h('input', { type: 'search', placeholder: '検索（例：指輪、モノクル、boots）', value: q, 'data-k': 'acc:q', oninput: (e) => { ui['acc:q'] = e.target.value; app.render(); } })),
     h('div', { class: 'chips chips--tight', role: 'group', 'aria-label': '小物の分類' }, [{ id: null, labelJa: 'すべて' }, ...catalog.accessoryGroups].map((x) =>
@@ -307,6 +333,7 @@ function accessoryEditor(app, ed) {
     onChange: (m) => mutate(app, () => { if (m) d.material = m; else delete d.material; }) }));
   if (t.pattern) body.push(patternField({ k: 'ap', value: d.patterns, onChange: (p) => mutate(app, () => { d.patterns = p; }) }));
   if (t.decorations !== false) body.push(decorationSection(app, ed, g, t.labelJa));
+  if (!ed.isNew) body.push(libraryField(button('この小物を保存', () => openSave(app, { kind: 'accessory', aIid: d.iid, draft: clone(d) }, null, { back: ed }), { class: 'btn btn--sm', 'data-k': 'ed:libsave' })));
   const label = (t.axes.find((a) => a.role === 'noun').options.find((x) => x.id === d.values.type) || t).labelJa;
   const actions = [cancelBtn(app), commitBtn(() => {
     if (app.commit((x) => O.commitAccessory(x, d), `${label}を${ed.isNew ? '追加' : '変更'}`)) app.closeEditor();
@@ -365,6 +392,10 @@ function paletteEditor(app, ed) {
       open ? colorPicker({ k: 'palc:' + role.id, value: v || {}, metal: role.id === 'metal', ui, setUi, onChange: (nv) => { ed.draft[role.id] = nv.colorId || nv.hex ? nv : null; app.render(); } }) : null,
       open && v ? button('この色を未設定に戻す', () => { ed.draft[role.id] = null; app.render(); }, { class: 'btn btn--sm', 'data-k': 'pal:' + role.id + ':clear' }) : null));
   }
+  const savedPal = savedOf(app, 'palette');
+  body.push(libraryField(
+    button('この配色を保存', () => openSave(app, { kind: 'palette', palette: clone(ed.draft) }, null, { back: ed }), { class: 'btn btn--sm', 'data-k': 'ed:libsave', disabled: !catalog.colorRoles.some((r) => ed.draft[r.id]) }),
+    savedPal.length ? button(`保存した配色を適用（${savedPal.length}件）`, () => openPick(app, 'palette', {}, null, { back: ed }), { class: 'btn btn--sm', 'data-k': 'ed:libpick' }) : null));
   return shell(app, { title: 'セットの配色', body, actions: [cancelBtn(app), commitBtn(() => {
     if (app.commit((o) => catalog.colorRoles.reduce((acc, r) => O.setPaletteRole(acc, r.id, ed.draft[r.id]), o), 'セットの配色を変更')) app.closeEditor();
   })] });
@@ -385,6 +416,7 @@ function garmentMenu(app, ed) {
     item('重ね着を設定', () => app.openEditor({ kind: 'layering', gIid: g.iid }, `card:${g.iid}:menu`), 'layering', o.garments.length < 2 ? 'is-disabled' : ''),
     item('ベースを変更', () => app.go('pick', { pick: { query: '', group: null, style: null, mode: 'change', garment: g.iid } }), 'base'),
     item('複製する（部位・装飾ごと。重ね着の関係は写しません）', () => { if (app.commit((x) => O.duplicateGarment(x, g.iid).outfit, `${name}を複製`)) app.closeEditor(); }, 'dup'),
+    item('この衣装をライブラリに保存', () => openSave(app, { kind: 'garment', gIid: g.iid }, `card:${g.iid}:menu`, { back: ed }), 'libsave'),
     item('一覧で上へ', () => { if (app.commit((x) => O.moveGarment(x, g.iid, -1), '並び順を変更')) app.closeEditor(); }, 'up', i === 0 ? 'is-disabled' : ''),
     item('一覧で下へ', () => { if (app.commit((x) => O.moveGarment(x, g.iid, 1), '並び順を変更')) app.closeEditor(); }, 'down', i === o.garments.length - 1 ? 'is-disabled' : ''),
     h('p', { class: 'field-note', text: '並び順は表示上の順序で、重ね着の関係は変わりません。' }),

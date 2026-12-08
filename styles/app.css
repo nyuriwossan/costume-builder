@@ -242,9 +242,45 @@ body[data-route="start"] .main, body[data-route="pick"] .main, body[data-route="
 .toast span { flex: 1; }
 .toast-undo { min-height: var(--tap); padding: 0 12px; border: 1px solid rgba(255,255,255,.6); border-radius: 8px; background: transparent; color: #fff; }
 body.sheet-open .toast { bottom: auto; top: calc(10px + env(safe-area-inset-top)); }
-body:not([data-route="board"]) .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+body:not(.sheet-open):not([data-route="board"]) .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 
 /* ---------- PC：左に構成、中央に裁断台、右に編集面 ---------- */
+/* ---------- ライブラリ ---------- */
+.lib-status { margin: 4px 0 14px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--white); }
+.lib-status p { margin: 0 0 4px; font-size: 14px; }
+.lib-status-actions, .lib-field-actions, .lib-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.lib-tools { justify-content: space-between; margin: 10px 0 4px; }
+.lib-tools .seg { flex: 1 1 220px; max-width: 360px; margin: 0; }
+.lib-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.lib-card { width: 100%; min-height: 64px; display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--white); color: var(--ink); }
+.lib-card:disabled { opacity: .6; }
+.lib-card.is-selected { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.lib-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lib-card-body strong { font: 600 15px/1.35 var(--serif); overflow-wrap: anywhere; }
+.lib-card-body .card-meta { margin-top: 0; }
+.lib-sw { display: inline-flex; flex-wrap: wrap; gap: 2px; width: 34px; flex: none; padding-top: 3px; }
+.lib-sw .dot { width: 14px; height: 14px; margin: 0; }
+.lib-tags { font-size: 12px; color: var(--chalk); overflow-wrap: anywhere; }
+.lib-note { font-size: 12px; color: var(--danger); }
+.lib-check { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink-soft); display: grid; place-items: center; font-weight: 700; }
+.lib-card.is-selected .lib-check { background: var(--ink); color: #fff; border-color: var(--ink); }
+.lib-selbar, .lib-trashbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; padding: 10px; border-radius: 12px; background: var(--paper-2); }
+.lib-selbar > span { flex: 1 0 100%; font-size: 13px; }
+.lib-seltag { flex: 1 1 160px; }
+.lib-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
+.lib-head small { color: var(--ink-soft); font-size: 12px; }
+.lib-entry { margin: 0 0 8px; }
+.lib-field { border-top: 1px dashed var(--rule); padding-top: 8px; }
+.lib-conflicts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.lib-conflicts .deco-text { display: flex; flex-direction: column; margin: 0 0 4px; }
+.lib-foot { margin-top: 20px; }
+.output--small { font-size: 13px; max-height: 40vh; overflow: auto; margin: 6px 0; }
+.file-btn { display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 8px 0; }
+.file-btn:focus-within { outline: 3px solid var(--chalk); outline-offset: 2px; }
+.select-label textarea { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--ink-soft); background: var(--white); font: inherit; font-size: 16px; color: var(--ink); resize: vertical; }
+
+
 @media (min-width: 1024px) {
   .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr) 380px; min-height: calc(100vh - var(--top-h)); }
   body:not([data-route="board"]) .layout { grid-template-columns: minmax(0, 1fr); }

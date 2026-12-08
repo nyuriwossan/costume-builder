@@ -22,7 +22,14 @@ export function renderStart(app) {
           if (has) app.commit(() => createOutfit(), '新しい衣装セットを開始', { toast: true });
           app.go('pick', { pick: { query: '', group: null, style: null, mode: 'new' } });
         }, { class: has ? 'btn btn--big' : 'btn btn--ink btn--big', 'data-k': 'start:new' }),
-        has ? h('p', { class: 'field-note', text: '新しく始めても、画面上部の「元に戻す」で今の設計へ戻れます。' }) : null),
-      h('p', { class: 'start-foot', text: '設計はこの端末のブラウザ内にだけ保存されます。衣装見本からの設計・保存済み一覧・JSONの書き出しは今後追加します。' }))
+        has ? h('p', { class: 'field-note', text: '新しく始めても、画面上部の「元に戻す」で今の設計へ戻れます。' }) : null,
+        button([h('span', { text: 'ライブラリ' }), h('small', { text: '保存した衣装セット・衣装・部位・小物・配色、バックアップ' })],
+          () => app.go('library', outfitsTab(app)), { class: 'btn btn--big', 'data-k': 'start:library' })),
+      h('p', { class: 'start-foot', text: '設計とライブラリは、この端末のブラウザ内にだけ保存されます。別の端末へ移すときや控えを取るときは、ライブラリの「バックアップを書き出す」を使ってください。' }))
   ];
+}
+/** 保存した衣装セットがあれば、そのタブを開く */
+function outfitsTab(app) {
+  const has = ((app.lib && app.lib.entries) || []).some((e) => e.kind === 'outfit' && e.trashedAt === null);
+  return { lib: { ...app.ui.lib, tab: has ? 'outfit' : 'all', limit: 30, select: false, selected: [] } };
 }

@@ -9,12 +9,13 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './server.mjs';
 import { runLibraryChecks } from './library-checks.mjs';
+import { runLibraryUiChecks } from './library-ui-checks.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const shots = opt('--shots');
 const legacyDir = opt('--legacy');
-const only = opt('--only'); // 'library' でライブラリの検証だけを実行する（開発中の確認用）
+const only = opt('--only'); // 'library'（ライブラリ全体）／'library-ui'（画面だけ）に絞って実行する（開発中の確認用）
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 if (shots) mkdirSync(shots, { recursive: true });
 const { server, origin } = await serve({ root, legacyDir });
@@ -54,8 +55,11 @@ async function layout(page, label) {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const stray = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/^(null|undefined)$/.test(n.data.trim())) stray.push(n.parentElement ? n.parentElement.id || n.parentElement.className : '?');
-    return { over, small, outside, stray, sw: document.documentElement.scrollWidth, vw };
+    const toast = document.querySelector('#toast.is-shown');
+    const toastH = toast ? Math.round(toast.getBoundingClientRect().height) : 0;
+    return { over, small, outside, stray, toastH, vh: window.innerHeight, sw: document.documentElement.scrollWidth, vw };
   });
+  check(`${label}：通知が画面を覆わない`, r.toastH <= Math.max(160, r.vh * 0.3), `通知の高さ ${r.toastH}px`);
   check(`${label}：「null」「undefined」の文字が出ていない`, !r.stray.length, r.stray.join(', '));
   check(`${label}：横スクロールなし`, !r.over, `scrollWidth ${r.sw} > ${r.vw}`);
   check(`${label}：操作対象が44px以上`, !r.small.length, r.small.join(', '));
@@ -90,7 +94,7 @@ const storageDump = (page) => page.evaluate(() => {
   return { local: dump(localStorage), session: dump(sessionStorage) };
 });
 
-for (const vp of only === 'library' ? [] : VIEWPORTS) {
+for (const vp of only ? [] : VIEWPORTS) {
   current = vp.name;
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: vp.mobile, isMobile: vp.mobile, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   if (engine === chromium) await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
@@ -507,7 +511,7 @@ for (const vp of only === 'library' ? [] : VIEWPORTS) {
 
 /* 不正な下書き */
 current = 'robust';
-if (only !== 'library') {
+if (!only) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto(origin + '/costume-builder/');
@@ -520,8 +524,13 @@ if (only !== 'library') {
   await ctx.close();
 }
 
+/* ライブラリの画面と入口（3a-4・3a-5）。tests/browser/library-ui-checks.mjs */
+await runLibraryUiChecks({ browser, origin, check, setCurrent: (name) => { current = name; }, layout,
+  shots: (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null),
+  viewports: VIEWPORTS.filter((v) => v.name === '375' || v.name === '1280') });
+
 /* ライブラリ（保存基盤・時間切れ・大きさ・一時保存の表示）。tests/browser/library-checks.mjs */
-await runLibraryChecks({ browser, origin, check, setCurrent: (name) => { current = name; }, note, layout, shots: (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null) });
+if (only !== 'library-ui') await runLibraryChecks({ browser, origin, check, setCurrent: (name) => { current = name; }, note, layout, shots: (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null) });
 
 await browser.close();
 server.close();
