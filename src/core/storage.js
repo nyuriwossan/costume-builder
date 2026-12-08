@@ -5,6 +5,8 @@ export const NAMESPACE = 'costumeBuilder.';
 export const KEYS = Object.freeze({
   draft: 'costumeBuilder.v1.draft',
   prefs: 'costumeBuilder.v1.prefs',
+  /* ライブラリ（IndexedDB）を一度でも開けたことの印。開けなくなったときに、無断でメモリ版へ切り替えないための判断に使う */
+  libraryMarker: 'costumeBuilder.v1.libraryMarker',
   probe: 'costumeBuilder.v1.__probe__'
 });
 

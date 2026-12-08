@@ -13,8 +13,9 @@ export const LIBRARY_DB = 'costumeBuilder.library';
 export const LIBRARY_DB_VERSION = 1;
 const STATE_KEY = 'state';
 const OPEN_TIMEOUT_MS = 8000;
-/* 書き込みが終わらないまま待たせ続けないための上限。超えたらトランザクションを取り消して失敗として返す
- * （すでに確定処理に入っていて取り消せない場合は、complete か abort を待つ） */
+/* 書き込みが終わらないまま待たせ続けないための上限。超えたらトランザクションを取り消し、
+ * 取り消しが成立した（abort が届いた）ときだけ timeout として返す。取り消しが成立すれば、後から確定することはない。
+ * すでに確定処理に入っていて取り消せない場合は、complete か abort を待って、その結果を返す。 */
 export const WRITE_TIMEOUT_MS = 20000;
 
 export function guardDbName(name) {
@@ -32,7 +33,7 @@ function upgrade(db) {
 }
 
 /** @returns {Promise<object>} backend。開けないときは LibraryError（reason: unavailable など）で拒否する */
-export function openIdbBackend(factory, { name = LIBRARY_DB } = {}) {
+export function openIdbBackend(factory, { name = LIBRARY_DB, writeTimeoutMs = WRITE_TIMEOUT_MS } = {}) {
   guardDbName(name);
   return new Promise((resolve, reject) => {
     if (!factory || typeof factory.open !== 'function') { reject(new LibraryError('unavailable')); return; }
@@ -44,13 +45,13 @@ export function openIdbBackend(factory, { name = LIBRARY_DB } = {}) {
     req.onerror = () => { clearTimeout(timer); reject(new LibraryError(classifyError(req.error) === 'quota' ? 'quota' : 'unavailable', req.error)); };
     req.onsuccess = () => {
       clearTimeout(timer);
-      if (timedOut) { req.result.close(); return; } // 待ちきれずメモリ版へ切り替えた後に開けた場合は使わない
-      resolve(wrap(req.result));
+      if (timedOut) { req.result.close(); return; } // 待ちきれずに諦めた後で開けた場合は使わない（開き直しは利用者の操作で）
+      resolve(wrap(req.result, writeTimeoutMs));
     };
   });
 }
 
-function wrap(db) {
+function wrap(db, writeTimeoutMs) {
   let closed = false;
   // 別のタブが新しい版で開こうとしたら、こちらは閉じて道を譲る（以後の書き込みは closed で失敗させる）
   db.onversionchange = () => { closed = true; db.close(); };
@@ -81,10 +82,11 @@ function wrap(db) {
         let nextState = null;
         let settled = false;
         let timer = null;
+        let timedOut = false;
         const done = (r) => { if (!settled) { settled = true; clearTimeout(timer); resolve(r); } };
-        timer = setTimeout(() => { try { tx.abort(); } catch { /* 確定処理中。結果を待つ */ } }, WRITE_TIMEOUT_MS);
+        timer = setTimeout(() => { try { tx.abort(); timedOut = true; } catch { /* 確定処理中。結果を待つ */ } }, writeTimeoutMs);
         tx.onerror = (ev) => { lastError = (ev && ev.target && ev.target.error) || tx.error || lastError; };
-        tx.onabort = () => done(failure(classifyError(tx.error || lastError)));
+        tx.onabort = () => done(failure(timedOut ? 'timeout' : classifyError(tx.error || lastError)));
         tx.oncomplete = () => done({ ok: true, state: nextState });
         try {
           const es = tx.objectStore('entries');

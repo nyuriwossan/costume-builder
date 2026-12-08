@@ -10,8 +10,9 @@
 | Phase 1（語彙・単品カタログ・データモデル・裁断台の基本UI） | 承認済み |
 | Phase 2（小物・重ね着・確認事項・取り付け先からの継承・HSVピッカー） | 2026-12-08 に iPhone 実機で確認し、承認済み（修正版 2.1 を含む） |
 | Phase 3 計画（`docs/PHASE3_PLAN.md`） | 承認済み。§9 の決定事項は本書 §3 が正。本書 §3 の追加仕様が優先する |
-| Phase 3a-1（保存の窓口・保存品の形と検査・名前空間） | 2026-12-08 実装済み（§9）。UIはまだないので実機確認の対象はない |
-| **次の作業** | **Phase 3a-2**（5種類の保存と、連動版・固定版の生成。`createEntry` の中身を作る側） |
+| Phase 3a-1（保存の窓口・保存品の形と検査・名前空間） | 2026-12-08 承認済み（§9） |
+| Phase 3a-2（保存・再利用。計画の 3a-3 を含む） | 2026-12-08 実装済み（§10）。追加指示の5項目（大容量・時間切れ・一時保存の表示・テストの安定性・記録）も対応 |
+| **次の作業** | **Phase 3a-4**（入口のUI：待ち針・追加画面・小物入れ・配色・メニュー、ライブラリの管理画面）。その後 3a-5（JSON入出力）、プレビュー更新と iPhone 実機確認 |
 
 - 進め方：Phase 3a（ライブラリ・再利用・保存・JSON入出力）を終えたら、非公開プレビューを更新して報告する。友里が iPhone 実機で確認してから、Phase 3b（旧工房のJSON・プリセットの取り込み）へ進む。
 - 3b を終えたときも同じく、プレビュー更新と実機確認を挟む。
@@ -138,7 +139,7 @@
   - `widgets.js`：色・素材・HSV
   - `dom.js`：`h()`、フォーカスの復元。select へはフォーカスを戻さず label へ置く
 - **保存**：`src/core/storage.js`（名前空間の防壁）、`src/core/store.js`。
-- **ライブラリ**：`src/library/`（3a-1 で作成。詳細は §9）。画面は `src/ui/library.js` に置く予定（3a-4）。
+- **ライブラリ**：`src/library/`（3a-1・3a-2。詳細は §9・§10）。画面は `src/ui/library.js` に置く予定（3a-4）。一時保存・開けない状態の常設表示は `src/ui/app.js` の `libraryNotice()`。
 
 ## 6. 開発環境とテスト
 
@@ -146,9 +147,10 @@
 2. 参照元を読み取り専用で用意する。ブラウザテストで旧工房の保存データが変わらないことを確かめるのに使う。
    - `git clone https://github.com/nyuriwossan/outfit-prompt-workshop && git -C outfit-prompt-workshop checkout 068b1892dc209afb300b8a4eddaa62f825f9f2e0`
 3. `npm install`（devDependency は playwright 1.65.2 だけ）。ブラウザ本体はダウンロードが拒否されるため、システムの Chrome（`/usr/bin/google-chrome`）を使う。
-4. 単体テスト：`npm test`（node:test。現在 109/109）。
+4. 単体テスト：`npm test`（node:test。現在 136/136）。
 5. ブラウザテスト：`node tests/browser/run.mjs --browser /usr/bin/google-chrome --legacy <参照元のパス> [--shots <dir>]`
-   - 375・390・430・1280px で実行する。現在 635/635（うちライブラリ 18）。
+   - 375・390・430・1280px で実行する。現在 758/758（うちライブラリ 66。`tests/browser/library-checks.mjs`）。
+   - 合否ではない観測（大きな保存品の所要時間など）は `ℹ` で出力し、`test-results/browser.json` の `notes` に残す。
    - `--only library` でライブラリの検証だけを実行できる（開発中の確認用）。
    - `/costume-builder/` のサブパスで配信し、旧工房を同じ origin に置く。
 6. コミットするときの注意：
@@ -218,6 +220,54 @@
 
 ### 検証の環境について（事実と未確認）
 - Chrome の容量不足は、CDP の `Storage.overrideQuotaForOrigin` で実際に `QuotaExceededError` を起こして確かめた。Chrome はその保存領域を最初に使う時点の上限を使い続けるので、上書きは新しいコンテキストで IndexedDB を使う前に行う。
-- この環境の Chrome では、圧縮の効かない約190KB以上の値の書き込みが完了しなかった（約78KBまでは完了）。環境固有の現象か未確認。通常の保存品は数KBなので影響しない見込みだが、上の書き込みの時間切れはこの備え。
+- **【訂正 2026-12-08】** 3a-1 の報告で「約190KB以上の書き込みが完了しない」としたのは、**検証用スクリプトの誤り**だった。乱数を作る `crypto.getRandomValues` は1回に 65,536 バイトまでしか扱えず、それを超える指定で例外が出て、書き込み自体が始まっていなかった（IndexedDB の不具合ではない）。乱数を分けて作り直すと、60KB〜3MB の値も、圧縮の効かない値も Blob も、この環境の Chrome で数ms〜十数msで完了した。§10.3 の大きさの検証で確かめ直している。
 - WebKit（iPhone の Safari）での IndexedDB の挙動は未確認。3a-4 で画面ができてから実機で確かめる。
+
+## 10. Phase 3a-2 の実装メモ（2026-12-08）
+
+### 10.1 ファイルと入口
+| ファイル | 役割 |
+|---|---|
+| `src/library/save.js` | 保存品を作る純粋関数。`makeOutfitEntry` / `makeGarmentEntry(…, { includeAccessories })` / `makePartEntry` / `makeAccessoryEntry` / `makePaletteEntry`。固定版の生成（`fixedColorRef` / `fixedMaterialRef`）、`meta`・色見本・検索用の文字列（`buildSearchText`）・既定の名前 |
+| `src/library/reuse.js` | 再利用の純粋関数。`materialize`（複製とID振り直し）、`useOutfitEntry`（`replace` / `merge`）、`useGarmentEntry`、`planPartUse` / `usePartEntry`、`planAccessoryUse` / `useAccessoryEntry`、`usePaletteEntry`、`partEntryFits`、`partSideChoices`、`vocabularyIssues` |
+| `src/library/index.js` | `openLibrary()` に状態（persistent / temporary / unavailable）と印の規則を追加 |
+
+UIはまだ呼んでいない（3a-4 で、`repo.create(make…Entry(…))` と `app.commit(use…Entry(…).outfit, …)` の形でつなぐ）。
+
+### 10.2 決めたこと
+- **固定版**：`resolveColor` / `resolveMaterial` と同じ規則で連動をたどり、行き着いた明示の値をそのまま写す（語彙にない色IDも落とさない）。結果が空ならキーを消す。HEX は明示されたものだけ。単体テストで `resolveColor` の結果と一致することを確かめている。
+- **保存品の中身**には `ext.fromLibrary` を持ち込まない。再利用した実体には `ext.fromLibrary = { id, savedAt, form }` を付ける（同期はしない）。
+- **ID の振り直し**：`g_ p_ d_ a_ l_ pair_` をすべて新しくし、重ね着の相手・小物の取り付け先・左右の組・維持した確認事項（`keptWarnings` の対象と指紋）を付け替える。付け替えられない取り付け先は外す。
+- **衣装セットの追加（merge）**：配色は今のものを残す。連動版でセットの配色に連動している数を `setLinks` で返す（画面で「今の配色で色が決まる」と知らせる用）。
+- **部位**：付けられない衣装の種類には候補に出さない（`partEntryFits`）。左右は使う側で `both / pair / left / right` を選び直せる（左右を分けられない部位は `both` だけ）。同じ部位がある場合は `replace:true` のときだけ置き換え、残る相方は印（pairId）だけ外して設定を変えない。
+- **使えない値**（今の定義にない軸の値・その部位で選べない装飾の位置）は `plan…` で一覧にし、`acceptDrop:true` のときだけ外す。黙って落とさない。
+- **小物**：取り付け先・位置は使うときに選び直す（前の位置は `prevLocation` として示す）。左右・取り付けの可否は `commitAccessory` と同じ規則で検査する。
+- **単品衣装**：付属小物を含めるかを保存時に選び、使うときも `includeAccessories:false` で外せる。付属小物の `attachedTo` は複製した衣装の新しいIDになる。
+
+### 10.3 保存基盤への追加（指示の1〜3）
+- **時間切れ**：書き込みの上限は既定20秒（`writeTimeoutMs` で変えられる）。時間切れのときはトランザクションを取り消し、取り消しが成立したときだけ `reason:'timeout'` を返す（取り消しが成立すれば後から確定しない）。ブラウザテストでは、別の接続が読み書きのトランザクションを保ち続けて実際に待たせ、①失敗として返る ②開き直しても書かれていない ③既存の保存品が変わらない ④バックアップ後の変更に数えず通知もしない ⑤再試行できる、を確かめている。
+- **一時保存（メモリ版）**：画面上部に常設の表示を出す（閉じるボタンなし、画面を移っても残る）。再読み込み・画面を閉じると消えること、JSONへの書き出しが必要なことを書く。JSONの書き出しの画面は 3a-5 で作るので、それまでは文言だけ。
+- **無断で切り替えない**：一度でも IndexedDB を開けたら localStorage に印（`costumeBuilder.v1.libraryMarker`）を残す。印があるのに開けないときは `unavailable` とし、一時保存には切り替えない（読み書きは理由つきで失敗）。表示に「再読み込み」と「一時保存で続ける」を出し、後者を選んだときだけ一時保存で動く。開いた後の書き込みの失敗・容量不足・時間切れで保存先を切り替えることはない。
+- 起動時にライブラリを開く（非同期）。そのため、初めて開いた時点で `costumeBuilder.library` のデータベースと印ができる。
+
+### 10.4 大きさの検証の記録（この環境の Chrome 158、ヘッドレス）
+| 対象 | 大きさ | 結果 |
+|---|---|---|
+| 単一の保存品（圧縮の効かない乱数） | 約40KB・90KB・240KB・490KB・980KB | すべて完了（数ms〜10ms程度）。読み戻すと一致 |
+| 単一の保存品 | 約1.1MB | 検査で拒否（1件あたり約1MBまで）。書き込まない |
+| 一括書き込み | 600件・約1.0MB | 1回のトランザクションで完了（約70ms）。600件の一覧の読み出しは約80ms |
+| 複雑な衣装セット | 衣装6・部位54・装飾多数、約87KB（連動版40KB・固定版45KB） | 完了。両方の形から元と同じ英文に戻る |
+| 旧データを含む保存品 | 旧プリセット60件を `ext.legacyImport` に入れて約107KB | 完了。読み戻すと一致 |
+
+- 実際の数値は実行ごとに `test-results/browser.json` の `notes` に残る。
+- iPhone の Safari（WebKit）では未確認。3a-4 の実機確認の項目に入れる。
+
+### 10.5 テストの安定性（指示の4）
+- 3a-1 の作業の最初（変更を加える前の状態）に、ブラウザテストが一度だけ「element is not stable」（要素が動き続けている）の待ち時間切れで止まった。どの操作だったかは記録が残っていない（出力の末尾しか見ていなかった）。
+- その後、全体（旧工房と同じ origin、617〜758項目）を計11回実行し、すべて通った（再発なし）。内訳は、直後の再実行1回、3a-1 の完了時1回、3a-2 の作業中に連続4回、3a-2 の変更後に5回。
+- 再発したときに原因を絞れるよう、テストの「押す」操作が失敗したら、操作の名前・画面・要素の位置（2フレーム分）・動いているアニメーション・通知の有無・スクロール位置を `test-results/browser-click-failure.json` に、画面を `browser-click-failure-*.png` に残して止まるようにした。待ち時間は延ばしていない。
+- 推測（未確認）：テストの環境は `reducedMotion: 'reduce'` で、CSS のアニメーションは止まっている。そのため、動いていた原因はアニメーション以外（再描画による要素の差し替え、通知の出入りによる位置のずれなど）の可能性が高い。
+
+### 10.6 ついでに直したもの
+- はじめの画面の上部に「nullnull」という文字が出ていた（Phase 1 からの不具合。`replaceChildren` が null を文字列にしていた）。上部・通知・一時保存の表示・構成の描画で null を飛ばすようにし、ブラウザテストの画面検査に「null」「undefined」の文字が出ていないことの確認を加えた。
 

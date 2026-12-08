@@ -57,6 +57,11 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .top-title small.is-error { color: var(--danger); }
 .top-actions { display: flex; gap: 6px; }
 .banner { margin: 0; padding: 10px 14px; background: #FCEFD2; border-bottom: 1px solid #E8D29C; font-size: 14px; }
+.banner--library { display: grid; gap: 4px; background: #E7EEF7; border-bottom-color: #B9C9DE; }
+.banner--library.is-error { background: #F8E4E1; border-bottom-color: #E3B7B2; }
+.banner-title { font-size: 14px; }
+.banner-text { margin: 0; font-size: 13px; line-height: 1.6; }
+.banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
 /* ---------- 配置 ---------- */
 .layout { display: block; }

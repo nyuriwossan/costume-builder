@@ -11,6 +11,7 @@ import { renderPick } from './pick.js';
 import { renderBoard, renderOutline } from './board.js';
 import { renderEditor, editorAlive } from './editors.js';
 import { renderPreview } from './preview.js';
+import { openLibrary } from '../library/index.js';
 
 const DESKTOP = '(min-width: 1024px)';
 
@@ -96,7 +97,22 @@ export function startApp(root) {
       const main = document.querySelector('#main h1, #main [data-autofocus]');
       if (main) main.focus({ preventScroll: true });
     },
-    savePrefs() { storage.write(KEYS.prefs, app.prefs); }
+    savePrefs() { storage.write(KEYS.prefs, app.prefs); },
+    /** ライブラリ（マイライブラリ）を開く。開けないときの状態は常設の表示で示す（library.status）。
+     *  allowTemporary は「一時保存で続ける」を利用者が選んだときだけ true にする */
+    library: { status: 'opening', repo: null, messageJa: null },
+    async openLibrary({ allowTemporary = false } = {}) {
+      const prev = app.library && app.library.repo;
+      try {
+        const lib = await openLibrary({ storage, allowTemporary });
+        if (prev) { try { prev.close(); } catch { /* 閉じられなくても続ける */ } }
+        app.library = lib;
+      } catch (e) {
+        app.library = { status: 'unavailable', repo: null, messageJa: 'ライブラリを開けませんでした（' + (e && e.message) + '）。ページを再読み込みしてください。' };
+      }
+      renderBanner();
+      return app.library;
+    }
   };
 
   /* 自動保存（設計データが変わったときだけ） */
@@ -134,6 +150,8 @@ export function startApp(root) {
   }
 
   /* ---------- 描画 ---------- */
+  /** 子要素を入れ替える。null・false は飛ばす（replaceChildren は null を文字列「null」にしてしまうため） */
+  const fill = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
   const header = h('header', { class: 'top', id: 'top' });
   const banner = h('div', { id: 'banner' });
   const layout = h('div', { class: 'layout', id: 'layout' });
@@ -149,7 +167,7 @@ export function startApp(root) {
   function renderHeader() {
     const o = store.get();
     const status = { idle: '', saved: '自動保存しました', error: '保存できませんでした', unavailable: '保存できない環境です' }[app.ui.saveState];
-    header.replaceChildren(
+    fill(header,
       app.ui.route === 'start' ? h('span', { class: 'brand', text: '衣装設計工房' })
         : button('←', () => app.go(app.ui.route === 'board' ? 'start' : 'board'), { class: 'btn btn--icon', 'aria-label': app.ui.route === 'board' ? 'はじめの画面へ戻る' : '裁断台へ戻る', 'data-k': 'top:back' }),
       app.ui.route === 'start' ? null : h('div', { class: 'top-title' },
@@ -161,13 +179,25 @@ export function startApp(root) {
   }
   function renderBanner() {
     const msgs = [app.ui.banner, app.ui.saveState !== 'saved' && app.ui.saveMessage].filter(Boolean);
-    banner.replaceChildren(...msgs.map((m) => h('p', { class: 'banner', role: 'alert', text: m })));
+    fill(banner, libraryNotice(), ...msgs.map((m) => h('p', { class: 'banner', role: 'alert', text: m })));
+  }
+  /** ライブラリが端末に保存されていないときの常設の表示（通常の永続保存と区別する）。閉じるボタンは置かない */
+  function libraryNotice() {
+    const lib = app.library;
+    if (!lib || (lib.status !== 'temporary' && lib.status !== 'unavailable')) return null;
+    const temporary = lib.status === 'temporary';
+    return h('div', { class: 'banner banner--library' + (temporary ? '' : ' is-error'), role: 'status', 'data-k': 'banner:library' },
+      h('strong', { class: 'banner-title', text: temporary ? 'ライブラリは一時保存です' : 'ライブラリを開けません' }),
+      h('p', { class: 'banner-text', text: lib.messageJa }),
+      temporary ? null : h('div', { class: 'banner-actions' },
+        button('再読み込み', () => location.reload(), { class: 'btn btn--sm', 'data-k': 'banner:library:reload' }),
+        button('一時保存で続ける', () => app.openLibrary({ allowTemporary: true }), { class: 'btn btn--sm', 'data-k': 'banner:library:temporary' })));
   }
   function renderToast() {
     const t = app.ui.toast;
     toastEl.classList.toggle('is-shown', !!t);
     toastEl.classList.toggle('is-error', !!(t && t.error));
-    toastEl.replaceChildren(...(t ? [h('span', { text: t.message }), t.undo ? button('元に戻す', () => { app.ui.toast = null; renderToast(); app.undo(); }, { class: 'toast-undo', 'data-k': 'toast:undo' }) : null] : []));
+    fill(toastEl, ...(t ? [h('span', { text: t.message }), t.undo ? button('元に戻す', () => { app.ui.toast = null; renderToast(); app.undo(); }, { class: 'toast-undo', 'data-k': 'toast:undo' }) : null] : []));
   }
   function render() {
     const snap = snapshotFocus(document.body);
@@ -184,7 +214,7 @@ export function startApp(root) {
     document.body.classList.toggle('sheet-open', sheetOpen);
     renderHeader();
     renderBanner();
-    outline.replaceChildren(...(route === 'board' ? renderOutline(app) : []));
+    fill(outline, ...(route === 'board' ? renderOutline(app) : []));
     main.replaceChildren(...({ start: renderStart, pick: renderPick, board: renderBoard, preview: renderPreview }[route] || renderStart)(app).filter(Boolean));
     // 右パネル（PC）／ボトムシート（スマホ）
     if (app.ui.editor) {
@@ -221,5 +251,6 @@ export function startApp(root) {
     if (fallback) { if (!fallback.hasAttribute('tabindex')) fallback.setAttribute('tabindex', '-1'); fallback.focus({ preventScroll: true }); }
   }
   render();
+  app.openLibrary(); // 非同期。開けた結果は常設の表示（renderBanner）に反映する
   return app;
 }

@@ -9,6 +9,36 @@ import { openIdbBackend, guardDbName, LIBRARY_DB } from '../../src/library/backe
 import { requestPersistence, persistenceState, originEstimate } from '../../src/library/persist.js';
 import { classifyError } from '../../src/library/errors.js';
 import { allKinds, partEntry, paletteEntry, outfitEntry } from './library-fixtures.mjs';
+import { createStorage, KEYS } from '../../src/core/storage.js';
+import { memArea } from './helpers.mjs';
+
+/** IndexedDB の最小の代用品（開く・書き込みを失敗させる、だけを確かめる用） */
+function fakeIdbFactory() {
+  let failName = null;
+  const stores = { entries: new Map(), meta: new Map() };
+  const db = {
+    name: 'costumeBuilder.library', objectStoreNames: { contains: () => true },
+    transaction() {
+      const tx = { error: null, oncomplete: null, onabort: null, onerror: null };
+      const req = (fn) => { const r = { onsuccess: null }; queueMicrotask(() => { r.result = fn(); r.onsuccess && r.onsuccess(); }); return r; };
+      tx.objectStore = (n) => ({
+        add: (v) => req(() => stores[n].set(v.id, v)), put: (v, k) => req(() => stores[n].set(k ?? v.id, v)), delete: (k) => req(() => stores[n].delete(k)),
+        get: (k) => req(() => stores[n].get(k)), getAll: () => req(() => [...stores[n].values()])
+      });
+      tx.abort = () => {};
+      setTimeout(() => {
+        if (failName) { tx.error = Object.assign(new Error(failName), { name: failName }); tx.onabort && tx.onabort(); }
+        else tx.oncomplete && tx.oncomplete();
+      }, 5);
+      return tx;
+    },
+    close() {}
+  };
+  return {
+    open() { const r = {}; setTimeout(() => { r.result = db; r.onsuccess && r.onsuccess(); }, 0); return r; },
+    failWrites(name) { failName = name; }
+  };
+}
 
 /* 進む時計（更新日の前後関係を決めるため） */
 function clock(start = Date.UTC(2026, 11, 8, 3, 0, 0)) { let t = start; return () => new Date((t += 1000)).toISOString(); }
@@ -203,13 +233,42 @@ test('名前空間：costumeBuilder. 以外のデータベースは開かない'
   await assert.rejects(openLibrary({ indexedDB: factory, dbName: 'other-db', BroadcastChannel: null }));
   assert.deepEqual(opened, [], '防壁は open を呼ぶ前に止める');
 });
-test('IndexedDB が使えない環境ではメモリ版で動き、その旨を返す', async () => {
-  const lib = await openLibrary({ indexedDB: undefined, BroadcastChannel: null });
-  assert.equal(lib.backend, 'memory'); assert.equal(lib.fallbackReason, 'unavailable'); assert.match(lib.messageJa, /一時的/);
+test('IndexedDB が使えない環境（以前の保存品なし）では一時保存で動き、その旨を返す', async () => {
+  const area = memArea();
+  const storage = createStorage(area);
+  const lib = await openLibrary({ indexedDB: undefined, BroadcastChannel: null, storage });
+  assert.equal(lib.status, 'temporary'); assert.equal(lib.backend, 'memory'); assert.equal(lib.fallbackReason, 'unavailable');
+  assert.match(lib.messageJa, /一時保存/); assert.match(lib.messageJa, /再読み込み/); assert.match(lib.messageJa, /JSON/);
   assert.ok((await lib.repo.create(partEntry(T0))).ok);
+  assert.equal(area.getItem(KEYS.libraryMarker), null, '開けなかったときは印を残さない');
   const throwing = { open() { const e = new Error('x'); e.name = 'InvalidStateError'; throw e; } };
-  const lib2 = await openLibrary({ indexedDB: throwing, BroadcastChannel: null });
-  assert.equal(lib2.backend, 'memory');
+  assert.equal((await openLibrary({ indexedDB: throwing, BroadcastChannel: null })).status, 'temporary');
+});
+test('以前の保存品がある（印がある）のに開けないときは、無断で一時保存に切り替えない', async () => {
+  const area = memArea({ [KEYS.libraryMarker]: JSON.stringify({ since: T0 }) });
+  const storage = createStorage(area);
+  const lib = await openLibrary({ indexedDB: undefined, BroadcastChannel: null, storage });
+  assert.equal(lib.status, 'unavailable'); assert.equal(lib.backend, 'unavailable'); assert.equal(lib.hadLibrary, true);
+  assert.match(lib.messageJa, /切り替えていません/);
+  const w = await lib.repo.create(partEntry(T0));
+  assert.equal(w.ok, false); assert.equal(w.reason, 'unavailable');
+  await assert.rejects(lib.repo.list(), (e) => e.reason === 'unavailable');
+  const chosen = await openLibrary({ indexedDB: undefined, BroadcastChannel: null, storage, allowTemporary: true });
+  assert.equal(chosen.status, 'temporary', '利用者が選んだときだけ一時保存で動く');
+  assert.ok((await chosen.repo.create(partEntry(T0))).ok);
+  assert.ok(area.getItem(KEYS.libraryMarker), '印は消さない');
+});
+test('開けたときは印を残す。開いた後の書き込み失敗で保存先を切り替えない', async () => {
+  const area = memArea();
+  const storage = createStorage(area);
+  const fake = fakeIdbFactory();
+  const lib = await openLibrary({ indexedDB: fake, BroadcastChannel: null, storage });
+  assert.equal(lib.status, 'persistent'); assert.equal(lib.backend, 'indexeddb');
+  assert.match(area.getItem(KEYS.libraryMarker), /since/);
+  fake.failWrites('QuotaExceededError');
+  const r = await lib.repo.create(partEntry(T0));
+  assert.equal(r.reason, 'quota');
+  assert.equal(lib.repo.backend, 'indexeddb', '容量不足でもメモリ版へ切り替わらない');
 });
 test('失敗の分類', () => {
   const err = (name, code) => Object.assign(new Error(name), { name, ...(code ? { code } : {}) });

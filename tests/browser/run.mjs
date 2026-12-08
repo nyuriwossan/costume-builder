@@ -8,6 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './server.mjs';
+import { runLibraryChecks } from './library-checks.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
@@ -21,6 +22,9 @@ const engine = process.env.CB_ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch(opt('--browser') || process.env.CB_BROWSER ? { executablePath: opt('--browser') || process.env.CB_BROWSER } : {});
 const results = [];
 let current = '';
+const notes = [];
+/** 合否ではない観測（環境で結果が変わる大きさの検証など）。test-results と標準出力に残す */
+function note(text) { notes.push(`[${current}] ${text}`); console.log('ℹ ' + notes.at(-1)); }
 function check(name, ok, detail = '') { results.push({ viewport: current, name, ok: !!ok, detail: ok ? '' : String(detail).slice(0, 600) }); if (!ok) console.error(`✗ [${current}] ${name}: ${detail}`); }
 
 const EXPECTED = 'A navy blue cotton mini dress with a pure white sailor collar, puff sleeves decorated with pure white lace trim around the cuffs, and a ruffled hem with two tiers, adorned with warm ivory lace panels set diagonally across the bodice.';
@@ -47,15 +51,39 @@ async function layout(page, label) {
       if (rc.width < 44 - 0.5 || rc.height < 44 - 0.5) small.push(`${el.dataset.k || el.textContent.trim().slice(0, 12)} ${Math.round(rc.width)}x${Math.round(rc.height)}`);
       if (rc.right > vw + 1 || rc.left < -1) outside.push(el.dataset.k || el.textContent.trim().slice(0, 12));
     }
-    return { over, small, outside, sw: document.documentElement.scrollWidth, vw };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const stray = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/^(null|undefined)$/.test(n.data.trim())) stray.push(n.parentElement ? n.parentElement.id || n.parentElement.className : '?');
+    return { over, small, outside, stray, sw: document.documentElement.scrollWidth, vw };
   });
+  check(`${label}：「null」「undefined」の文字が出ていない`, !r.stray.length, r.stray.join(', '));
   check(`${label}：横スクロールなし`, !r.over, `scrollWidth ${r.sw} > ${r.vw}`);
   check(`${label}：操作対象が44px以上`, !r.small.length, r.small.join(', '));
   check(`${label}：画面外にはみ出す操作対象なし`, !r.outside.length, r.outside.join(', '));
 }
 const snap = (page) => page.evaluate(() => JSON.stringify(window.costumeBuilder.store.get()));
 const k = (page, key) => page.locator(`[data-k="${key}"]`).first();
-const click = async (page, key) => { const l = k(page, key); await l.scrollIntoViewIfNeeded(); await l.click(); };
+/* 押す。失敗したときは、どの段階のどの操作で、要素がどう動いていたかを記録して止める
+ * （2026-12-08 に一度だけ「element is not stable」の待ち時間切れが起きた。再発時に原因を絞るための記録） */
+const click = async (page, key) => {
+  const l = k(page, key);
+  try { await l.scrollIntoViewIfNeeded(); await l.click(); }
+  catch (e) {
+    const diag = await page.evaluate(async (key) => {
+      const el = document.querySelector(`[data-k="${CSS.escape(key)}"]`);
+      const box = () => { const r = el && el.getBoundingClientRect(); return r ? [r.x, r.y, r.width, r.height].map(Math.round) : null; };
+      const a = box(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const b = box();
+      return { exists: !!el, connected: !!(el && el.isConnected), boxes: [a, b], animations: document.getAnimations().map((x) => x.animationName || x.constructor.name),
+        route: window.costumeBuilder && window.costumeBuilder.ui.route, editor: !!(window.costumeBuilder && window.costumeBuilder.ui.editor),
+        toast: !!document.querySelector('#toast.is-shown'), scrollY: window.scrollY, vvh: document.documentElement.style.getPropertyValue('--vvh') };
+    }, key).catch((x) => ({ diagError: String(x) }));
+    mkdirSync(resolve(root, 'test-results'), { recursive: true });
+    writeFileSync(resolve(root, 'test-results/browser-click-failure.json'), JSON.stringify({ viewport: current, key, error: String(e.message).slice(0, 1500), diag, at: new Date().toISOString() }, null, 1));
+    await page.screenshot({ path: resolve(root, `test-results/browser-click-failure-${current}.png`) }).catch(() => {});
+    e.message = `[${current}] ${key} を押せませんでした（詳細は test-results/browser-click-failure.json）: ` + e.message;
+    throw e;
+  }
+};
 const shot = async (page, vp, name, full = false) => { if (shots) await page.screenshot({ path: `${shots}/${vp.name}-${name}.png`, fullPage: full }); };
 const storageDump = (page) => page.evaluate(() => {
   const dump = (s) => Object.fromEntries(Array.from({ length: s.length }, (_, i) => s.key(i)).map((key) => [key, s.getItem(key)]));
@@ -492,157 +520,13 @@ if (only !== 'library') {
   await ctx.close();
 }
 
-/* ライブラリの保存先（IndexedDB）：読み書き・再読み込み・容量不足・一括確定・別タブへの通知・ほかのDBへの非干渉 */
-current = 'library-idb';
-{
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(origin + '/costume-builder/');
-  await page.waitForFunction(() => window.costumeBuilder);
-  const LIB = '/costume-builder/src/library/index.js';
-  const FIX = '/costume-builder/tests/unit/library-fixtures.mjs';
-  /* ほかの工房のデータ（同じorigin）を用意しておく */
-  await page.evaluate(async () => {
-    const seed = (name) => new Promise((res, rej) => {
-      const r = indexedDB.open(name, 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('s');
-      r.onsuccess = () => { const db = r.result; const tx = db.transaction('s', 'readwrite'); tx.objectStore('s').put({ v: name + ':保存データ' }, 'k'); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => rej(tx.error); };
-      r.onerror = () => rej(r.error);
-    });
-    await seed('cpw.otherWorkshop'); await seed('keyval-store');
-    localStorage.setItem('cpw:library:v1', '[{"id":"keep"}]');
-  });
-  const lsBefore = await storageDump(page);
-
-  const created = await page.evaluate(async ({ LIB, FIX }) => {
-    const L = await import(LIB); const F = await import(FIX);
-    const lib = await L.openLibrary();
-    const es = F.allKinds('2026-12-08T00:00:00.000Z');
-    const results = [];
-    for (const e of es) results.push((await lib.repo.create(e)).ok);
-    await lib.repo.trash(es[1].id);
-    await lib.repo.markBackedUp('2026-12-08T10:00:00.000Z');
-    await lib.repo.updateInfo(es[0].id, { tags: ['冬服'] });
-    const list = await lib.repo.list({ trash: 'include' });
-    lib.repo.close();
-    return { backend: lib.backend, results, ids: es.map((e) => e.id), snapshot: JSON.stringify(list) };
-  }, { LIB, FIX });
-  check('IndexedDB 版で開く', created.backend === 'indexeddb', created.backend);
-  check('5種類の保存品を書き込める', created.results.every(Boolean), JSON.stringify(created.results));
-
-  await page.reload();
-  await page.waitForFunction(() => window.costumeBuilder);
-  const reread = await page.evaluate(async ({ LIB }) => {
-    const L = await import(LIB);
-    const lib = await L.openLibrary();
-    const r = { snapshot: JSON.stringify(await lib.repo.list({ trash: 'include' })), trashed: (await lib.repo.list({ trash: 'only' })).length,
-      normal: (await lib.repo.list()).length, status: await lib.repo.backupStatus(), usage: await lib.repo.usage() };
-    lib.repo.close();
-    return r;
-  }, { LIB });
-  check('再読み込み後も同じ保存品を読める（ゴミ箱の状態を含む）', reread.snapshot === created.snapshot);
-  check('ゴミ箱の中身は通常の一覧に出ない', reread.trashed === 1 && reread.normal === created.ids.length - 1, JSON.stringify(reread));
-  check('バックアップ後の変更を記録している', reread.status.lastBackupAt === '2026-12-08T10:00:00.000Z' && reread.status.changedSinceBackup === true, JSON.stringify(reread.status));
-  check('自前のデータ量を数える', reread.usage.bytes > 1000 && reread.usage.count === created.ids.length - 1, JSON.stringify(reread.usage));
-
-  /* 一括確定：衝突が1件でもあれば何も書かない */
-  const batch = await page.evaluate(async ({ LIB, FIX, ids }) => {
-    const L = await import(LIB); const F = await import(FIX);
-    const lib = await L.openLibrary();
-    const fresh = F.partEntry('2026-12-08T00:00:00.000Z');
-    const existing = await lib.repo.get(ids[5]);
-    const clash = await lib.repo.writeBatch({ add: [fresh, existing] });
-    const after = await lib.repo.get(fresh.id);
-    const dup = await lib.repo.create(existing);
-    lib.repo.close();
-    return { clash: clash.reason, after, dup: dup.reason };
-  }, { LIB, FIX, ids: created.ids });
-  check('一括の書き込みは衝突があれば全体を取り消す', batch.clash === 'conflict' && batch.after === null, JSON.stringify(batch));
-  check('同じIDの作成は上書きしない', batch.dup === 'conflict', batch.dup);
-
-  /* 別のタブへの通知 */
-  const page2 = await ctx.newPage();
-  await page2.goto(origin + '/costume-builder/');
-  await page2.waitForFunction(() => window.costumeBuilder);
-  await page2.evaluate(async ({ LIB }) => {
-    const L = await import(LIB);
-    window.__lib2 = await L.openLibrary(); window.__events2 = [];
-    window.__lib2.repo.subscribe((ev) => window.__events2.push(ev.type));
-  }, { LIB });
-  await page.evaluate(async ({ LIB, ids }) => {
-    const L = await import(LIB); const lib = await L.openLibrary();
-    await lib.repo.restore(ids[1]); lib.repo.close();
-  }, { LIB, ids: created.ids });
-  const remote = await page2.waitForFunction(() => window.__events2.includes('remote'), null, { timeout: 3000 }).then(() => true, () => false);
-  check('別のタブの変更を通知で受け取る', remote);
-  const seen2 = await page2.evaluate(async (id) => !!(await window.__lib2.repo.get(id)) && (await window.__lib2.repo.get(id)).trashedAt === null, created.ids[1]);
-  check('別のタブで復元した保存品を読める', seen2);
-  await page2.evaluate(() => window.__lib2.repo.close());
-  await page2.close();
-
-  /* ほかのデータベース・保存領域に触れていない */
-  const after = await page.evaluate(async () => {
-    const names = (await indexedDB.databases()).map((d) => d.name).sort();
-    const readSeed = (name) => new Promise((res) => {
-      const r = indexedDB.open(name);
-      r.onsuccess = () => { const db = r.result; const g = db.transaction('s').objectStore('s').get('k'); g.onsuccess = () => { db.close(); res(g.result && g.result.v); }; };
-      r.onerror = () => res(null);
-    });
-    return { names, other: await readSeed('cpw.otherWorkshop'), kv: await readSeed('keyval-store') };
-  });
-  check('IndexedDB は costumeBuilder.library だけを作る', JSON.stringify(after.names) === JSON.stringify(['costumeBuilder.library', 'cpw.otherWorkshop', 'keyval-store']), after.names.join(','));
-  check('ほかの工房の IndexedDB の中身が変わらない', after.other === 'cpw.otherWorkshop:保存データ' && after.kv === 'keyval-store:保存データ', JSON.stringify(after));
-  const lsAfter = await storageDump(page);
-  const foreign = (d) => JSON.stringify(Object.entries(d.local).filter(([key]) => !key.startsWith('costumeBuilder.')).sort());
-  check('ライブラリの操作で localStorage のほかのキーが変わらない', foreign(lsBefore) === foreign(lsAfter));
-  check('ライブラリはライブラリ用の localStorage キーを作らない', !Object.keys(lsAfter.local).some((key) => /library/i.test(key) && key.startsWith('costumeBuilder.')));
-  check('ページのエラーなし', !errors.length, errors.join(' | '));
-  await ctx.close();
-}
-
-/* 容量不足：origin の上限を小さくして実際に QuotaExceededError を起こす。
- * Chrome は保存領域を最初に使う時点の上限を使い続けるので、新しいコンテキストで、IndexedDB を使う前に上限を与える */
-current = 'library-quota';
-{
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const page = await ctx.newPage();
-  await page.goto(origin + '/costume-builder/');
-  await page.waitForFunction(() => window.costumeBuilder);
-  let cdpOk = true;
-  try { const cdp = await ctx.newCDPSession(page); await cdp.send('Storage.overrideQuotaForOrigin', { origin, quotaSize: 120000 }); }
-  catch (e) { cdpOk = false; check('容量の上書き（CDP）が使える', false, e.message); }
-  if (cdpOk) {
-    const quota = await page.evaluate(async ({ LIB, FIX }) => {
-      const L = await import(LIB); const F = await import(FIX);
-      const lib = await L.openLibrary();
-      const small = await lib.repo.create(F.partEntry('2026-12-08T00:00:00.000Z'));
-      const big = F.paletteEntry('2026-12-08T00:00:00.000Z');
-      const rnd = () => Array.from(crypto.getRandomValues(new Uint32Array(1500)), (n) => n.toString(36).padStart(7, '0').slice(0, 7)).join('').slice(0, 10000);
-      big.ext = { chunks: Array.from({ length: 7 }, rnd) }; // 圧縮で縮まないよう乱数の文字列（約70KB）
-      const before = (await lib.repo.backupStatus()).revision;
-      const events = [];
-      lib.repo.subscribe((ev) => events.push(ev.type));
-      const r = await lib.repo.create(big);
-      const stored = await lib.repo.get(big.id);
-      const after = (await lib.repo.backupStatus()).revision;
-      const count = (await lib.repo.list()).length;
-      lib.repo.close();
-      return { backend: lib.backend, small: small.ok, ok: r.ok, reason: r.reason, msg: r.messageJa, stored, before, after, events, count };
-    }, { LIB: '/costume-builder/src/library/index.js', FIX: '/costume-builder/tests/unit/library-fixtures.mjs' });
-    const brief = JSON.stringify({ ...quota, stored: quota.stored && quota.stored.id }).slice(0, 400);
-    check('上限の内側の保存はできる（IndexedDB 版）', quota.backend === 'indexeddb' && quota.small, brief);
-    check('容量不足を quota として返し、文言でJSONの控えを勧める', quota.ok === false && quota.reason === 'quota' && /JSON/.test(quota.msg), brief);
-    check('容量不足のとき何も書かず、変更として数えず、通知もしない', quota.stored === null && quota.before === quota.after && !quota.events.length && quota.count === 1, brief);
-  }
-  await ctx.close();
-}
+/* ライブラリ（保存基盤・時間切れ・大きさ・一時保存の表示）。tests/browser/library-checks.mjs */
+await runLibraryChecks({ browser, origin, check, setCurrent: (name) => { current = name; }, note, layout, shots: (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null) });
 
 await browser.close();
 server.close();
 const failed = results.filter((r) => !r.ok);
 mkdirSync(resolve(root, 'test-results'), { recursive: true });
-writeFileSync(resolve(root, 'test-results/browser.json'), JSON.stringify({ engine: engine.name(), total: results.length, failed: failed.length, results }, null, 1));
+writeFileSync(resolve(root, 'test-results/browser.json'), JSON.stringify({ engine: engine.name(), total: results.length, failed: failed.length, notes, results }, null, 1));
 console.log(`${results.length - failed.length} / ${results.length} passed (${engine.name()})`);
 process.exitCode = failed.length ? 1 : 0;
