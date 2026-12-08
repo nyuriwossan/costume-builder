@@ -35,7 +35,7 @@ claude.ai のプレビュー（アーティファクト）は、ダウンロー�
    cd ../staging-site && git init -b main && git add -A && git commit -m "Staging build of costume-builder <sha>"
    git remote add origin https://github.com/nyuriwossan/costume-builder-staging && git push -u origin main
    ```
-3. Settings → Pages で Source を「Deploy from a branch」、`main` の `/ (root)` にする。URL は `https://nyuriwossan.github.io/costume-builder-staging/`。
+3. Settings → Pages で Source を「Deploy from a branch」、`main` の `/ (root)` にする。URL は `https://nyuriwossan.github.io/costume-builder-staging/`。（この環境からは Pages の設定の API を使えないので、友里が行う。本番の Pages も同じ）
 4. 更新するときは、2 で作り直して上書きの commit を push する（中身は本体のリポジトリから作るので、検証版のリポジトリでは編集しない）。
 
 ### 検証版で確かめること（iPhone の Safari）

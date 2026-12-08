@@ -16,7 +16,8 @@
 | Phase 3a の実機確認 | 2026-12-09 承認（JSON の書き出し・読み込みは、プレビューの制約で未確認） |
 | Phase 4（総合品質検証・ガイド・公開準備） | 2026-12-09 実施中（§13） |
 | 公開の決定事項 | 2026-12-09 決定（`docs/RELEASE.md` §1-4）。検証は A 案（`costume-builder-staging` の GitHub Pages） |
-| **次の作業** | 友里が `nyuriwossan/costume-builder-staging` を作る → 検証版を push・Pages 有効化 → 友里が iPhone で JSON 入出力を確認（`docs/RELEASE.md` §2）→ 最終承認 → 公開（§3） |
+| 検証版 | 2026-12-09 `nyuriwossan/costume-builder-staging` の main に push 済み（本体 `59ae949` から作成）。Pages の有効化は、この環境から GitHub の Pages の設定を変えられないため、友里が Settings → Pages で行う |
+| **次の作業** | 友里が検証版の Pages を有効にする → iPhone で JSON 入出力を確認（`docs/RELEASE.md` §2）→ 最終承認 → 公開（§3） |
 
 ### ロードマップ（2026-12-08 変更）
 
