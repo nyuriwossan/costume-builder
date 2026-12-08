@@ -1,0 +1,3239 @@
+{
+ "source": {
+  "repo": "nyuriwossan/outfit-prompt-workshop",
+  "sha": "068b1892dc209afb300b8a4eddaa62f825f9f2e0",
+  "committedAt": "2026-12-08 15:31:52 +0900",
+  "subject": "装飾ごとの配色と基本画面からの編集に対応",
+  "schemaVersion": "0.6"
+ },
+ "loadErrors": [
+  "palette-picker.js: Cannot read properties of null (reading 'addEventListener')"
+ ],
+ "storageWrittenOnLoad": [],
+ "headline": {
+  "garments": 184,
+  "garmentCategories": 11,
+  "partSlots": 41,
+  "presets": 210,
+  "decorations": 89,
+  "patterns": 35,
+  "colors": 128,
+  "materials": 50,
+  "inspiredSubjects": 471,
+  "rules": 58,
+  "styling": 34,
+  "conditions": 53,
+  "motifs": 47,
+  "decorationPlacements": 14
+ },
+ "rows": [
+  {
+   "name": "colors",
+   "count": 128,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "colorSchemes",
+   "count": 10,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [
+    "monochrome",
+    "base_and_accent",
+    "auto"
+   ],
+   "note": ""
+  },
+  {
+   "name": "colorRoles",
+   "count": 5,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "garmentCategories",
+   "count": 11,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "garments",
+   "count": 184,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "wearRoles",
+   "count": 5,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "partLayers",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "materials",
+   "count": 50,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "transparency",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "surfaces",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "thickness",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "patterns",
+   "count": 35,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "decorations",
+   "count": 89,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "decorationPlacements",
+   "count": 14,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "decorationRoles",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "decorationSizes",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "decorationQuantities",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "decorationDensity",
+   "count": 6,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "styling",
+   "count": 34,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "conditions",
+   "count": 53,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "conditionSeverities",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "conditionExtents",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "conditionPlacements",
+   "count": 18,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "motifs",
+   "count": 47,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "attributes",
+   "count": 9,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "worldviews",
+   "count": 15,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "eras",
+   "count": 25,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "occasions",
+   "count": 35,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "seasons",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "roles",
+   "count": 56,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "styles",
+   "count": 54,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "presets",
+   "count": 210,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "rules",
+   "count": 58,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "silhouette.fit",
+   "count": 15,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "silhouette.upperVolume",
+   "count": 9,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "silhouette.lowerVolume",
+   "count": 9,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "silhouette.waist",
+   "count": 10,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "silhouette.length",
+   "count": 18,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "silhouette.symmetry",
+   "count": 7,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "parts.neckline",
+   "count": 25,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.collar",
+   "count": 25,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.shoulders",
+   "count": 14,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.sleeves",
+   "count": 32,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.cuffs",
+   "count": 15,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.waist",
+   "count": 17,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.skirt_shape",
+   "count": 16,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.hem",
+   "count": 21,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.bottoms",
+   "count": 16,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.inner_shirt",
+   "count": 10,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.vest",
+   "count": 9,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.handwear.type",
+   "count": 5,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "parts.handwear.material",
+   "count": 7,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "parts.handwear.length",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "parts.handwear.fingertips",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "parts.legwear",
+   "count": 5,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "multi"
+  },
+  {
+   "name": "parts.footwear",
+   "count": 11,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.headwear",
+   "count": 20,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.swim_form",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.straps",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.back",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.leg_opening",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.coverage",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.cover_up",
+   "count": 8,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.lingerie_form",
+   "count": 2,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.top_structure",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.bottom_structure",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.garter",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.mermaid_tail_form",
+   "count": 6,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.closure",
+   "count": 22,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.cutout",
+   "count": 21,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "multi"
+  },
+  {
+   "name": "parts.construction_detail",
+   "count": 21,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.asymmetry_detail",
+   "count": 17,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.creature_motif",
+   "count": 31,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.animal_hood",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.kigurumi_padding",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.kigurumi_hands",
+   "count": 5,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [
+    "open_cuffs"
+   ],
+   "note": "single"
+  },
+  {
+   "name": "parts.kigurumi_feet",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [
+    "open_ankle_hem"
+   ],
+   "note": "single"
+  },
+  {
+   "name": "parts.costume_tail",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.mascot_head",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.mascot_body",
+   "count": 5,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.mascot_hands",
+   "count": 6,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.mascot_feet",
+   "count": 6,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "single"
+  },
+  {
+   "name": "parts.mascot_vision",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [
+    "vision_hidden"
+   ],
+   "note": "single"
+  },
+  {
+   "name": "specialParts.wings.type",
+   "count": 13,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.wings.size",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.wings.spread",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.wings.count",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.wings.texture",
+   "count": 6,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.wings.color",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.horns.type",
+   "count": 11,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.horns.count",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.horns.size",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.horns.direction",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.horns.material",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.horns.color",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.halo.type",
+   "count": 10,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.halo.position",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.halo.form",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.halo.glow",
+   "count": 2,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.halo.color",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.tail.type",
+   "count": 12,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.tail.count",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.tail.length",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.tail.thickness",
+   "count": 2,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.tail.tip",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.tail.color",
+   "count": 3,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": "composite"
+  },
+  {
+   "name": "specialParts.decorativeChains",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "specialParts.restraintChains",
+   "count": 4,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "specialParts.floating",
+   "count": 5,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  },
+  {
+   "name": "specialParts.magical",
+   "count": 5,
+   "dupIds": [],
+   "emptyJa": [],
+   "emptyEn": [],
+   "note": ""
+  }
+ ],
+ "problems": [
+  "colorSchemes: 英語語彙が空 monochrome,base_and_accent,auto",
+  "parts.kigurumi_hands: 英語語彙が空 open_cuffs",
+  "parts.kigurumi_feet: 英語語彙が空 open_ankle_hem",
+  "parts.mascot_vision: 英語語彙が空 vision_hidden"
+ ],
+ "referenceErrors": [],
+ "sharedIds": [
+  {
+   "id": "straight_skirt",
+   "in": [
+    "parts.skirt_shape",
+    "parts.bottoms"
+   ]
+  },
+  {
+   "id": "pleated_skirt",
+   "in": [
+    "parts.skirt_shape",
+    "parts.bottoms"
+   ]
+  },
+  {
+   "id": "wrap_skirt",
+   "in": [
+    "parts.skirt_shape",
+    "parts.bottoms"
+   ]
+  },
+  {
+   "id": "open_back",
+   "in": [
+    "parts.back",
+    "parts.cutout"
+   ]
+  },
+  {
+   "id": "lace_up_back",
+   "in": [
+    "parts.back",
+    "parts.closure"
+   ]
+  },
+  {
+   "id": "corset_lacing",
+   "in": [
+    "parts.closure",
+    "decorations"
+   ]
+  },
+  {
+   "id": "frog_closures",
+   "in": [
+    "parts.closure",
+    "decorations"
+   ]
+  },
+  {
+   "id": "knot_buttons",
+   "in": [
+    "parts.closure",
+    "decorations"
+   ]
+  },
+  {
+   "id": "asymmetric_cutout",
+   "in": [
+    "parts.cutout",
+    "parts.asymmetry_detail"
+   ]
+  },
+  {
+   "id": "pom_pom_tail",
+   "in": [
+    "parts.costume_tail",
+    "decorations"
+   ]
+  }
+ ],
+ "slotMatrix": [
+  {
+   "slot": "neckline",
+   "labelJa": "襟・胸元",
+   "cats": {
+    "top_bottom": "r",
+    "dress": "r",
+    "uniform": "",
+    "robe": "o",
+    "wafuku": "",
+    "chinese": "o",
+    "swimwear": "r",
+    "merfolk": "r",
+    "lingerie": "r",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "collar",
+   "labelJa": "襟の形",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "r",
+    "robe": "r",
+    "wafuku": "r",
+    "chinese": "R",
+    "swimwear": "",
+    "merfolk": "o",
+    "lingerie": "r",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "shoulders",
+   "labelJa": "肩",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "",
+    "chinese": "o",
+    "swimwear": "",
+    "merfolk": "o",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "sleeves",
+   "labelJa": "袖",
+   "cats": {
+    "top_bottom": "R",
+    "dress": "r",
+    "uniform": "r",
+    "robe": "R",
+    "wafuku": "r",
+    "chinese": "r",
+    "swimwear": "",
+    "merfolk": "o",
+    "lingerie": "r",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "cuffs",
+   "labelJa": "袖口",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "",
+    "chinese": "o",
+    "swimwear": "",
+    "merfolk": "o",
+    "lingerie": "o",
+    "kigurumi": "o",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "waist",
+   "labelJa": "ウエスト",
+   "cats": {
+    "top_bottom": "r",
+    "dress": "r",
+    "uniform": "r",
+    "robe": "r",
+    "wafuku": "R",
+    "chinese": "r",
+    "swimwear": "o",
+    "merfolk": "r",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "skirt_shape",
+   "labelJa": "スカート形状",
+   "cats": {
+    "top_bottom": "",
+    "dress": "R",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "hem",
+   "labelJa": "裾",
+   "cats": {
+    "top_bottom": "r",
+    "dress": "r",
+    "uniform": "",
+    "robe": "r",
+    "wafuku": "r",
+    "chinese": "r",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "bottoms",
+   "labelJa": "ボトムス",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "R",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "inner_shirt",
+   "labelJa": "シャツ",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "r",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "vest",
+   "labelJa": "ベスト",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "o",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "handwear",
+   "labelJa": "手袋・ハンドウェア",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "o",
+    "chinese": "o",
+    "swimwear": "",
+    "merfolk": "o",
+    "lingerie": "r",
+    "kigurumi": "o",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "legwear",
+   "labelJa": "レッグウェア",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "r",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "o",
+    "chinese": "o",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "r",
+    "kigurumi": "o",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "footwear",
+   "labelJa": "靴",
+   "cats": {
+    "top_bottom": "r",
+    "dress": "r",
+    "uniform": "r",
+    "robe": "r",
+    "wafuku": "r",
+    "chinese": "r",
+    "swimwear": "o",
+    "merfolk": "",
+    "lingerie": "o",
+    "kigurumi": "o",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "headwear",
+   "labelJa": "頭部",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "o",
+    "chinese": "o",
+    "swimwear": "o",
+    "merfolk": "r",
+    "lingerie": "",
+    "kigurumi": "o",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "swim_form",
+   "labelJa": "水着の型",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "R",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "straps",
+   "labelJa": "肩紐・ストラップ",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "r",
+    "merfolk": "",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "back",
+   "labelJa": "背中",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "r",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "leg_opening",
+   "labelJa": "脚ぐり",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "o",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "coverage",
+   "labelJa": "カバー範囲",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "r",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "cover_up",
+   "labelJa": "羽織り",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "",
+    "chinese": "o",
+    "swimwear": "o",
+    "merfolk": "o",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": "o"
+   }
+  },
+  {
+   "slot": "lingerie_form",
+   "labelJa": "下着の型",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "R",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "top_structure",
+   "labelJa": "上半身構造",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "bottom_structure",
+   "labelJa": "下半身構造",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "garter",
+   "labelJa": "ガーター",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "mermaid_tail_form",
+   "labelJa": "尾の形",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "R",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "closure",
+   "labelJa": "開閉・留め方",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "",
+    "chinese": "o",
+    "swimwear": "",
+    "merfolk": "o",
+    "lingerie": "o",
+    "kigurumi": "o",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "cutout",
+   "labelJa": "カットアウト・開口",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "",
+    "chinese": "o",
+    "swimwear": "o",
+    "merfolk": "o",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "construction_detail",
+   "labelJa": "仕立て・構造",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "o",
+    "chinese": "o",
+    "swimwear": "o",
+    "merfolk": "o",
+    "lingerie": "o",
+    "kigurumi": "o",
+    "full_mascot": "o"
+   }
+  },
+  {
+   "slot": "asymmetry_detail",
+   "labelJa": "非対称構造",
+   "cats": {
+    "top_bottom": "o",
+    "dress": "o",
+    "uniform": "o",
+    "robe": "o",
+    "wafuku": "o",
+    "chinese": "o",
+    "swimwear": "o",
+    "merfolk": "o",
+    "lingerie": "o",
+    "kigurumi": "",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "creature_motif",
+   "labelJa": "着ぐるみの題材",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "R",
+    "full_mascot": "R"
+   }
+  },
+  {
+   "slot": "animal_hood",
+   "labelJa": "動物フード（顔出し）",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "r",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "kigurumi_padding",
+   "labelJa": "詰め物・体形",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "o",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "kigurumi_hands",
+   "labelJa": "手元（着ぐるみ）",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "o",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "kigurumi_feet",
+   "labelJa": "足元（着ぐるみ）",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "r",
+    "full_mascot": ""
+   }
+  },
+  {
+   "slot": "costume_tail",
+   "labelJa": "衣装の尾",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "r",
+    "full_mascot": "o"
+   }
+  },
+  {
+   "slot": "mascot_head",
+   "labelJa": "マスコット頭部",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": "r"
+   }
+  },
+  {
+   "slot": "mascot_body",
+   "labelJa": "マスコット胴体",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": "r"
+   }
+  },
+  {
+   "slot": "mascot_hands",
+   "labelJa": "マスコットの手",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": "r"
+   }
+  },
+  {
+   "slot": "mascot_feet",
+   "labelJa": "マスコットの足",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": "r"
+   }
+  },
+  {
+   "slot": "mascot_vision",
+   "labelJa": "視界・通気の見せ方",
+   "cats": {
+    "top_bottom": "",
+    "dress": "",
+    "uniform": "",
+    "robe": "",
+    "wafuku": "",
+    "chinese": "",
+    "swimwear": "",
+    "merfolk": "",
+    "lingerie": "",
+    "kigurumi": "",
+    "full_mascot": "o"
+   }
+  }
+ ],
+ "garmentsByCategory": {
+  "top_bottom": [
+   {
+    "id": "shirt_and_trousers",
+    "labelJa": "シャツ＋トラウザーズ",
+    "shortPrompt": "shirt and trousers",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "knit_and_skirt",
+    "labelJa": "ニット＋スカート",
+    "shortPrompt": "knit top and skirt",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "hoodie_and_cargo",
+    "labelJa": "フーディ＋カーゴパンツ",
+    "shortPrompt": "hoodie and cargo pants",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "simple_tshirt_and_jeans",
+    "labelJa": "Tシャツ＋ジーンズ",
+    "shortPrompt": "t-shirt and jeans",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "simple_shirt_and_ankle_pants",
+    "labelJa": "シャツ＋アンクルパンツ",
+    "shortPrompt": "shirt and ankle pants",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "crewneck_knit_and_chinos",
+    "labelJa": "クルーネックニット＋チノパン",
+    "shortPrompt": "crewneck knit and chinos",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "cardigan_and_long_skirt",
+    "labelJa": "カーディガン＋ロングスカート",
+    "shortPrompt": "cardigan and long skirt",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "sweatshirt_and_joggers",
+    "labelJa": "スウェット＋ジョガーパンツ",
+    "shortPrompt": "sweatshirt and joggers",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "rib_knit_and_wide_pants",
+    "labelJa": "リブニット＋ワイドパンツ",
+    "shortPrompt": "rib knit top and wide pants",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "oversized_shirt_and_leggings",
+    "labelJa": "オーバーサイズシャツ＋レギンス",
+    "shortPrompt": "oversized shirt and leggings",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "blouse_and_tapered_pants",
+    "labelJa": "ブラウス＋テーパードパンツ",
+    "shortPrompt": "blouse and tapered pants",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "pastel_fluffy_loungewear",
+    "labelJa": "パステルふわもこルームウェア",
+    "shortPrompt": "pastel fluffy loungewear",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "oversized_plush_hoodie_set",
+    "labelJa": "オーバーサイズもこもこパーカーセット",
+    "shortPrompt": "oversized plush hoodie set",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "fuzzy_cardigan_lounge_set",
+    "labelJa": "ふわふわカーディガンセット",
+    "shortPrompt": "fuzzy cardigan lounge set",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "dreamy_pastel_pajamas",
+    "labelJa": "夢かわパステルパジャマ",
+    "shortPrompt": "dreamy pastel pajamas",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "side_cutout_knitwear",
+    "labelJa": "サイドカットアウトニット",
+    "shortPrompt": "side-cutout knitwear",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "open_back_cutout_knitwear",
+    "labelJa": "オープンバックニット",
+    "shortPrompt": "open-back cutout knitwear",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "virgin_killer_sweater",
+    "labelJa": "童貞を殺すセーター",
+    "shortPrompt": "virgin killer sweater with a completely open back and a ribbon tie at the nape",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "adventurer_outfit",
+    "labelJa": "冒険者服",
+    "shortPrompt": "adventurer outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "light_combat_outfit",
+    "labelJa": "軽装戦闘服",
+    "shortPrompt": "light combat outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "work_coveralls",
+    "labelJa": "作業つなぎ",
+    "shortPrompt": "work coveralls",
+    "layer": "main",
+    "plural": true,
+    "ownPlan": false
+   },
+   {
+    "id": "hanbok",
+    "labelJa": "韓服（チマチョゴリ）",
+    "shortPrompt": "hanbok",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "lehenga",
+    "labelJa": "レヘンガ",
+    "shortPrompt": "lehenga",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "ao_dai",
+    "labelJa": "アオザイ",
+    "shortPrompt": "ao dai",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "oversized_knit_long_skirt",
+    "labelJa": "ゆったりニットとロングスカート",
+    "shortPrompt": "loose knit sweater paired with a long skirt",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "suspender_shirt_trousers",
+    "labelJa": "サスペンダー付きシャツとパンツ",
+    "shortPrompt": "shirt and trousers with suspenders",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "linen_shirt_wide_trousers",
+    "labelJa": "シャツとワイドトラウザーズ",
+    "shortPrompt": "loose shirt and wide-leg trousers",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "buttoned_pajama_set",
+    "labelJa": "前開きパジャマセット",
+    "shortPrompt": "button-front pajama shirt and matching relaxed trousers",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "bib_overalls",
+    "labelJa": "オーバーオール",
+    "shortPrompt": "bib overalls",
+    "layer": "main",
+    "plural": true,
+    "ownPlan": false
+   },
+   {
+    "id": "lederhosen_set",
+    "labelJa": "レーダーホーゼンセット",
+    "shortPrompt": "lederhosen outfit",
+    "layer": "main",
+    "plural": true,
+    "ownPlan": false
+   },
+   {
+    "id": "elf_tunic_tights",
+    "labelJa": "エルフのチュニック＋タイツ",
+    "shortPrompt": "elf tunic and tights",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "puffer_snow_bib_set",
+    "labelJa": "ダウンジャケット＋スノービブ",
+    "shortPrompt": "puffer jacket and snow bibs",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "biker_jacket_set",
+    "labelJa": "ライダースジャケットセット",
+    "shortPrompt": "biker jacket outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "denim_jacket_set",
+    "labelJa": "デニムジャケットセット",
+    "shortPrompt": "denim jacket outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "bomber_jacket_set",
+    "labelJa": "ボンバージャケットセット",
+    "shortPrompt": "bomber jacket outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "track_suit",
+    "labelJa": "トラックスーツ",
+    "shortPrompt": "track suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "martial_arts_gi",
+    "labelJa": "武道着",
+    "shortPrompt": "martial arts gi",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "cycling_kit",
+    "labelJa": "サイクルジャージ＋ビブショーツ",
+    "shortPrompt": "cycling jersey and bib shorts",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "kilt_set",
+    "labelJa": "キルトの装い",
+    "shortPrompt": "kilt outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "kebaya_sarong",
+    "labelJa": "クバヤ＋サロン",
+    "shortPrompt": "kebaya and sarong",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "guayabera_set",
+    "labelJa": "グアヤベラシャツの装い",
+    "shortPrompt": "guayabera shirt outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "kurta_set",
+    "labelJa": "クルタ＋パンツ",
+    "shortPrompt": "kurta set",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "cheerleader_uniform",
+    "labelJa": "チアリーダー衣装",
+    "shortPrompt": "cheerleader uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "utility_romper",
+    "labelJa": "ユーティリティロンパース",
+    "shortPrompt": "utility romper",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "stage_unitard",
+    "labelJa": "ステージユニタード",
+    "shortPrompt": "stage unitard",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "costume_jumpsuit",
+    "labelJa": "仮装ジャンプスーツ",
+    "shortPrompt": "costume jumpsuit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "tabard_tunic",
+    "labelJa": "タバード＋チュニック",
+    "shortPrompt": "tabard over tunic",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   }
+  ],
+  "dress": [
+   {
+    "id": "ball_gown",
+    "labelJa": "ボールガウン",
+    "shortPrompt": "ball gown",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "maid_dress",
+    "labelJa": "メイドドレス",
+    "shortPrompt": "maid dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "slip_dress_outer",
+    "labelJa": "スリップドレス",
+    "shortPrompt": "slip dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "classic_maid_dress",
+    "labelJa": "クラシックメイド",
+    "shortPrompt": "classic maid dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "victorian_maid_dress",
+    "labelJa": "ヴィクトリアンメイド",
+    "shortPrompt": "victorian maid dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "cafe_maid_outfit",
+    "labelJa": "カフェメイド",
+    "shortPrompt": "cafe maid outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "gothic_maid_dress",
+    "labelJa": "ゴシックメイド",
+    "shortPrompt": "gothic maid dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "tshirt_dress",
+    "labelJa": "Tシャツワンピース",
+    "shortPrompt": "t-shirt dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "cocktail_dress",
+    "labelJa": "カクテルドレス",
+    "shortPrompt": "cocktail dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "shirt_dress",
+    "labelJa": "シャツワンピース",
+    "shortPrompt": "shirt dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "knit_dress",
+    "labelJa": "ニットワンピース",
+    "shortPrompt": "knit dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "gothic_dress",
+    "labelJa": "ゴシックドレス",
+    "shortPrompt": "gothic dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "lolita_dress",
+    "labelJa": "ロリータドレス",
+    "shortPrompt": "lolita dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "idol_stage_outfit",
+    "labelJa": "アイドル衣装",
+    "shortPrompt": "idol stage outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "belly_dance",
+    "labelJa": "ベリーダンス衣装",
+    "shortPrompt": "belly dance costume",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "flamenco",
+    "labelJa": "フラメンコ衣装",
+    "shortPrompt": "flamenco dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "folk",
+    "labelJa": "ヨーロッパ民族衣装",
+    "shortPrompt": "European folk costume",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "carnival",
+    "labelJa": "カーニバル衣装",
+    "shortPrompt": "carnival costume",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "dirndl",
+    "labelJa": "ディアンドル",
+    "shortPrompt": "dirndl",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "witch_coat_dress",
+    "labelJa": "魔女のコートドレス",
+    "shortPrompt": "witch coat dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "wrap_dress",
+    "labelJa": "ラップドレス",
+    "shortPrompt": "wrap dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "classical_tutu",
+    "labelJa": "クラシックチュチュ",
+    "shortPrompt": "classical ballet tutu",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "pannier_court_gown",
+    "labelJa": "パニエのコートガウン",
+    "shortPrompt": "pannier court gown",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "pinafore_dress",
+    "labelJa": "ピナフォアドレス",
+    "shortPrompt": "pinafore dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "mod_shift_dress",
+    "labelJa": "シフトドレス",
+    "shortPrompt": "mod shift dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "nurse_dress",
+    "labelJa": "ナース風ワンピース",
+    "shortPrompt": "nurse-style dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   }
+  ],
+  "uniform": [
+   {
+    "id": "royal_uniform",
+    "labelJa": "王族制服",
+    "shortPrompt": "royal uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "business_suit",
+    "labelJa": "ビジネススーツ",
+    "shortPrompt": "tailored suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "school_uniform",
+    "labelJa": "学生服",
+    "shortPrompt": "school uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "gakuran_uniform",
+    "labelJa": "学ラン",
+    "shortPrompt": "gakuran uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "sailor_school_uniform",
+    "labelJa": "セーラー服",
+    "shortPrompt": "sailor school uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "school_blazer_uniform",
+    "labelJa": "ブレザー制服",
+    "shortPrompt": "school blazer uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "fictional_police_uniform",
+    "labelJa": "架空の警察官風制服",
+    "shortPrompt": "fictional police-style uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "mafia_style_suit",
+    "labelJa": "マフィア風スーツ",
+    "shortPrompt": "mafia-style suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "stage_magician_outfit",
+    "labelJa": "舞台マジシャン風衣装",
+    "shortPrompt": "stage magician outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "mariachi",
+    "labelJa": "マリアッチ風衣装",
+    "shortPrompt": "mariachi-inspired attire",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "apron_shirt_outfit",
+    "labelJa": "シャツと作業用エプロン",
+    "shortPrompt": "shirt and trousers under a practical bib apron",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "flight_suit",
+    "labelJa": "フライトスーツ",
+    "shortPrompt": "zip-front flight coveralls with reinforced knees and cargo pockets",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "stand_collar_service_uniform",
+    "labelJa": "詰襟の接客制服",
+    "shortPrompt": "stand-collar service uniform with a concealed front fastening",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "tailcoat_suit",
+    "labelJa": "燕尾服",
+    "shortPrompt": "tailcoat suit with a cutaway front and long split back tails",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "santa_suit",
+    "labelJa": "サンタ衣装",
+    "shortPrompt": "santa suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "marching_band_uniform",
+    "labelJa": "マーチングバンド制服",
+    "shortPrompt": "marching band uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "tuxedo",
+    "labelJa": "タキシード",
+    "shortPrompt": "tuxedo",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "frock_coat_suit",
+    "labelJa": "フロックコートの装い",
+    "shortPrompt": "frock coat suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "pastry_chef_uniform",
+    "labelJa": "パティシエ制服",
+    "shortPrompt": "pastry chef uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "scrub_suit",
+    "labelJa": "スクラブ",
+    "shortPrompt": "scrub suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "firefighter_turnout",
+    "labelJa": "消防ターンアウトギア",
+    "shortPrompt": "firefighter turnout suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "sealed_hazmat_suit",
+    "labelJa": "密閉型防護服",
+    "shortPrompt": "sealed hazmat suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "ski_race_suit",
+    "labelJa": "スキーレーシングスーツ",
+    "shortPrompt": "ski racing suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "fencing_uniform",
+    "labelJa": "フェンシングウェア",
+    "shortPrompt": "fencing uniform",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "high_visibility_workwear",
+    "labelJa": "高視認性作業服",
+    "shortPrompt": "high-visibility work outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "quilted_gambeson",
+    "labelJa": "キルティング胴着（ガンベゾン）",
+    "shortPrompt": "quilted gambeson",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "lamellar_armor_set",
+    "labelJa": "ラメラーアーマー",
+    "shortPrompt": "lamellar armor outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "chainmail_tunic",
+    "labelJa": "チェーンメイルのチュニック",
+    "shortPrompt": "chainmail tunic",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "doublet_and_hose",
+    "labelJa": "ダブレット＋トランクホーズ",
+    "shortPrompt": "doublet and trunk hose",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "cooling_undersuit",
+    "labelJa": "冷却チューブの宇宙アンダースーツ",
+    "shortPrompt": "cooling-tube undersuit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "pressure_suit",
+    "labelJa": "環状関節の圧力スーツ",
+    "shortPrompt": "pressure suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "beekeeping_suit",
+    "labelJa": "養蜂作業着",
+    "shortPrompt": "beekeeping suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "blacksmith_workwear",
+    "labelJa": "鍛冶の作業着",
+    "shortPrompt": "blacksmith work outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "sherwani",
+    "labelJa": "シェルワニ",
+    "shortPrompt": "sherwani",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   }
+  ],
+  "robe": [
+   {
+    "id": "mage_robe",
+    "labelJa": "魔術師のローブ",
+    "shortPrompt": "mage robe",
+    "layer": "outer",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "long_coat",
+    "labelJa": "ロングコート",
+    "shortPrompt": "long coat",
+    "layer": "outer",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "laboratory_coat_outfit",
+    "labelJa": "白衣",
+    "shortPrompt": "laboratory coat outfit",
+    "layer": "outer",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "nun_habit",
+    "labelJa": "シスター服",
+    "shortPrompt": "nun habit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "trench_coat",
+    "labelJa": "トレンチコート",
+    "shortPrompt": "trench coat",
+    "layer": "outer",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "cape_coat",
+    "labelJa": "ケープコート",
+    "shortPrompt": "cape coat",
+    "layer": "outer",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "fur_coat",
+    "labelJa": "ファーコート",
+    "shortPrompt": "fur coat",
+    "layer": "outer",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "priest_robe",
+    "labelJa": "司祭風ローブ",
+    "shortPrompt": "priest-style robe",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "traveling_robe",
+    "labelJa": "旅装ローブ",
+    "shortPrompt": "traveling robe",
+    "layer": "outer",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "sari",
+    "labelJa": "サリー",
+    "shortPrompt": "sari",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "kaftan",
+    "labelJa": "カフタン",
+    "shortPrompt": "kaftan",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "kente",
+    "labelJa": "ケンテ風衣装",
+    "shortPrompt": "kente-inspired attire",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "venetian_carnival_cloak",
+    "labelJa": "ヴェネツィアの仮面祭クローク",
+    "shortPrompt": "Venetian carnival cloak",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "choir_robe",
+    "labelJa": "聖歌隊ローブ",
+    "shortPrompt": "choir robe with surplice",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "cassock",
+    "labelJa": "カソック",
+    "shortPrompt": "cassock",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "deel",
+    "labelJa": "デール",
+    "shortPrompt": "deel",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "boubou",
+    "labelJa": "ブーブー",
+    "shortPrompt": "boubou",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "chiton_himation",
+    "labelJa": "キトン＋ヒマティオン",
+    "shortPrompt": "chiton and himation",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "houppelande",
+    "labelJa": "ウップランド",
+    "shortPrompt": "houppelande",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "hooded_bathrobe",
+    "labelJa": "フード付きバスローブ",
+    "shortPrompt": "hooded bathrobe",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "towel_change_poncho",
+    "labelJa": "タオル地の着替えポンチョ",
+    "shortPrompt": "hooded towel poncho",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "technical_anorak",
+    "labelJa": "テクニカルアノラック",
+    "shortPrompt": "technical anorak",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "fishtail_parka",
+    "labelJa": "モッズパーカ",
+    "shortPrompt": "fishtail parka",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "woven_poncho",
+    "labelJa": "織りのポンチョ",
+    "shortPrompt": "woven poncho",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   }
+  ],
+  "wafuku": [
+   {
+    "id": "kimono",
+    "labelJa": "着物",
+    "shortPrompt": "kimono",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "yukata",
+    "labelJa": "浴衣",
+    "shortPrompt": "yukata",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "hakama_outfit",
+    "labelJa": "袴",
+    "shortPrompt": "hakama outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "modern_kimono_outfit",
+    "labelJa": "現代和装",
+    "shortPrompt": "modern kimono outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "kimono_apron",
+    "labelJa": "和装風エプロン衣装",
+    "shortPrompt": "kimono-inspired outfit under a broad waist apron",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "haori_hakama",
+    "labelJa": "羽織と袴風衣装",
+    "shortPrompt": "haori-style jacket over a kimono top and pleated hakama trousers",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "layered_ritual_robes",
+    "labelJa": "薄衣を重ねた創作祭祀装束",
+    "shortPrompt": "layered ceremonial robes with a translucent outer veil over an opaque inner robe",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "floating_sash_dance",
+    "labelJa": "羽衣風の舞装束",
+    "shortPrompt": "flowing dance robes with long floating shoulder sashes",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "happi_coat",
+    "labelJa": "法被",
+    "shortPrompt": "happi coat",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "jinbei",
+    "labelJa": "甚平",
+    "shortPrompt": "jinbei",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "furisode",
+    "labelJa": "振袖",
+    "shortPrompt": "furisode",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "miko_outfit",
+    "labelJa": "巫女装束",
+    "shortPrompt": "shrine maiden outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "kariginu",
+    "labelJa": "狩衣",
+    "shortPrompt": "kariginu",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "shinobi_outfit",
+    "labelJa": "忍装束",
+    "shortPrompt": "shinobi outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   }
+  ],
+  "chinese": [
+   {
+    "id": "hanfu",
+    "labelJa": "漢服",
+    "shortPrompt": "hanfu",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "qipao",
+    "labelJa": "旗袍（チャイナドレス）",
+    "shortPrompt": "qipao",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "changshan",
+    "labelJa": "長衫",
+    "shortPrompt": "changshan",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "modern_chinese_outfit",
+    "labelJa": "現代中華風",
+    "shortPrompt": "modern chinese-style outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "tang_style_outfit",
+    "labelJa": "唐風衣装",
+    "shortPrompt": "tang-style outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "eastern_cloak_robe",
+    "labelJa": "中華風長衣と外套",
+    "shortPrompt": "long Chinese-inspired robe beneath an open sleeved outer coat",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   }
+  ],
+  "swimwear": [
+   {
+    "id": "classic_one_piece",
+    "labelJa": "ワンピース水着",
+    "shortPrompt": "classic one-piece swimsuit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "bikini",
+    "labelJa": "ビキニ",
+    "shortPrompt": "bikini",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "swim_trunks",
+    "labelJa": "サーフトランクス",
+    "shortPrompt": "board shorts",
+    "layer": "main",
+    "plural": true,
+    "ownPlan": false
+   },
+   {
+    "id": "tankini",
+    "labelJa": "タンキニ",
+    "shortPrompt": "tankini",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "monokini",
+    "labelJa": "モノキニ",
+    "shortPrompt": "monokini",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "competition_swimsuit",
+    "labelJa": "競泳水着",
+    "shortPrompt": "competition swimsuit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "rash_guard_set",
+    "labelJa": "ラッシュガードセット",
+    "shortPrompt": "rash guard set",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "swim_dress",
+    "labelJa": "スイムドレス",
+    "shortPrompt": "swim dress",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "high_waisted_bikini",
+    "labelJa": "ハイウエストビキニ",
+    "shortPrompt": "high-waisted bikini",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "swim_briefs",
+    "labelJa": "スイムブリーフ",
+    "shortPrompt": "swim briefs",
+    "layer": "main",
+    "plural": true,
+    "ownPlan": false
+   },
+   {
+    "id": "full_wetsuit",
+    "labelJa": "フルウェットスーツ",
+    "shortPrompt": "full wetsuit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   }
+  ],
+  "merfolk": [
+   {
+    "id": "mermaid_tail",
+    "labelJa": "人魚の尾",
+    "shortPrompt": "mermaid tail",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "shell_top_mermaid_set",
+    "labelJa": "貝殻トップの人魚装",
+    "shortPrompt": "shell-top mermaid set",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "sea_silk_mermaid_outfit",
+    "labelJa": "海絹の人魚衣装",
+    "shortPrompt": "sea-silk mermaid outfit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   }
+  ],
+  "lingerie": [
+   {
+    "id": "lace_bodysuit",
+    "labelJa": "レースボディスーツ",
+    "shortPrompt": "lace bodysuit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "bra_and_briefs",
+    "labelJa": "ブラ＋ショーツ",
+    "shortPrompt": "bra and briefs",
+    "layer": "inner",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "overbust_corset",
+    "labelJa": "オーバーバストコルセット",
+    "shortPrompt": "overbust corset",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "classic_bunny_suit",
+    "labelJa": "クラシックバニー",
+    "shortPrompt": "classic bunny suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "reverse_bunny_suit",
+    "labelJa": "逆バニー",
+    "shortPrompt": "reverse bunny suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "open_front_reverse_bunny_suit",
+    "labelJa": "前開き逆バニー",
+    "shortPrompt": "reverse bunny suit with an open front bunnysuit design, rabbit ear hairband and wrist cuffs",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "camisole_set",
+    "labelJa": "キャミソールセット",
+    "shortPrompt": "camisole set",
+    "layer": "inner",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "chemise",
+    "labelJa": "シュミーズ",
+    "shortPrompt": "chemise",
+    "layer": "inner",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "babydoll",
+    "labelJa": "ベビードール",
+    "shortPrompt": "babydoll",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": true
+   },
+   {
+    "id": "garter_lingerie_set",
+    "labelJa": "ガーター付きセット",
+    "shortPrompt": "garter lingerie set",
+    "layer": "inner",
+    "plural": false,
+    "ownPlan": false
+   }
+  ],
+  "kigurumi": [
+   {
+    "id": "animal_onesie",
+    "labelJa": "動物パジャマつなぎ",
+    "shortPrompt": "animal pajama onesie",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "plush_padded_suit",
+    "labelJa": "ぬいぐるみ風スーツ（顔出し）",
+    "shortPrompt": "plush padded costume suit",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "animal_hood_jacket",
+    "labelJa": "動物フードジャケット＋パンツ",
+    "shortPrompt": "animal-hood jacket and pants",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "animal_hood_poncho",
+    "labelJa": "動物フードポンチョ",
+    "shortPrompt": "animal-hood poncho",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "animal_hood_capelet",
+    "labelJa": "動物フードケープ",
+    "shortPrompt": "animal-hood capelet",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "animal_hood_cardigan",
+    "labelJa": "動物フードカーディガン",
+    "shortPrompt": "animal-hood cardigan",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "creature_sack_tunic",
+    "labelJa": "袋形の動物チュニック",
+    "shortPrompt": "creature sack tunic",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   }
+  ],
+  "full_mascot": [
+   {
+    "id": "full_mascot_suit",
+    "labelJa": "完全マスコットスーツ",
+    "shortPrompt": "full-body mascot costume",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   },
+   {
+    "id": "object_mascot_suit",
+    "labelJa": "物体型マスコットスーツ",
+    "shortPrompt": "object-shaped mascot costume",
+    "layer": "main",
+    "plural": false,
+    "ownPlan": false
+   }
+  ]
+ },
+ "conceptFashion": {
+  "source": "2 keys",
+  "categories": 11,
+  "motifs": 457,
+  "directions": 40,
+  "bases": 18,
+  "placements": 12,
+  "strengths": 5,
+  "foodGroups": 5,
+  "foodApplications": 8,
+  "regions": 8,
+  "attires": 14,
+  "treatments": 6,
+  "qipaoNecklines": 4,
+  "qipaoLengths": 4,
+  "qipaoSlits": 3,
+  "qipaoDrapes": 3,
+  "idolStyles": 15,
+  "artNouveauShapes": 8,
+  "mappings": "5 keys",
+  "decorationInterpretations": "12 keys",
+  "storyStates": 30,
+  "designLanguages": 26,
+  "interpretationModes": 7,
+  "blendModes": 4,
+  "strategies": 3,
+  "randomProfiles": 11,
+  "exclusions": 32,
+  "inspired": "1 keys",
+  "exclusionRules": "32 keys"
+ },
+ "presentation": {
+  "presets": 25,
+  "poseMoods": 15,
+  "seats": 21,
+  "backgrounds": 4,
+  "subjects": 5,
+  "paints": 7,
+  "finishes": 5,
+  "lines": 4,
+  "poseChoices": 52,
+  "distances": 4,
+  "angles": 7
+ }
+}
