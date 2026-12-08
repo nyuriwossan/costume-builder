@@ -370,6 +370,88 @@ for (const vp of VIEWPORTS) {
   await click(page, 'toast:undo');
   check('元に戻すで関係ごと復元', (await page.evaluate(() => window.costumeBuilder.store.get().layering.length)) === 2);
 
+  /* ===== 実機（iPhone）での指摘の回帰 ===== */
+  /* 1. 衣装の削除後に画面が操作不能にならない（シート・背面の inert・履歴の後始末） */
+  const uiState = () => page.evaluate((mobile) => ({
+    scrim: document.querySelector('#scrim').classList.contains('is-shown'), inert: document.querySelectorAll('[inert]').length,
+    sheet: document.body.classList.contains('sheet-open'), open: document.querySelector('#side').classList.contains('is-open'),
+    hist: !!(history.state && history.state.sheet), dock: mobile ? !document.querySelector('#dock').hidden : true }), vp.mobile);
+  const closedOk = async (label) => {
+    await page.waitForFunction(() => !(history.state && history.state.sheet), null, { timeout: 3000 }).catch(() => {});
+    const st = await uiState();
+    check(`${label}：シートと背面の暗転が解除される`, !st.scrim && !st.inert && !st.sheet && !st.open && st.dock, JSON.stringify(st));
+    check(`${label}：シート用の履歴が残らない`, !st.hist, JSON.stringify(st));
+  };
+  const canContinue = async (label) => {
+    await click(page, 'board:palette');
+    const opened = await page.locator('#side .editor').count();
+    await click(page, 'ed:cancel');
+    check(`${label}：続けて編集画面を開ける`, opened === 1);
+    await closedOk(label + '（編集画面を閉じたあと）');
+  };
+  const gCount = () => page.evaluate(() => window.costumeBuilder.store.get().garments.length);
+  const relCount = () => page.evaluate(() => window.costumeBuilder.store.get().layering.length);
+  // 1a. 重ね着の関係がある衣装
+  const n0 = await gCount();
+  await click(page, `card:${ids2.vest}:menu`); await click(page, 'menu:remove');
+  check('削除（重ね着あり）：衣装と関係が消える', (await gCount()) === n0 - 1 && (await relCount()) === 0);
+  await closedOk('削除（重ね着あり）');
+  await canContinue('削除（重ね着あり）');
+  await click(page, 'top:undo');
+  check('削除（重ね着あり）→取り消し：衣装と関係が戻る', (await gCount()) === n0 && (await relCount()) === 2);
+  await closedOk('取り消し（重ね着あり）');
+  await canContinue('取り消し（重ね着あり）');
+  // 1b. 重ね着の関係がない衣装：削除後に衣装を追加して続けられる
+  const loner = await page.evaluate(() => { const o = window.costumeBuilder.store.get(); return o.garments.find((g) => !o.layering.some((r) => r.over === g.iid || r.under === g.iid) && g.catalogId === 'cb_blouse').iid; });
+  await click(page, `card:${loner}:menu`); await click(page, 'menu:remove');
+  check('削除（重ね着なし）：衣装が消える', (await gCount()) === n0 - 1);
+  await closedOk('削除（重ね着なし）');
+  await click(page, 'board:add'); await k(page, 'pick:q').fill('スカート'); await click(page, 'pick:item:cb_skirt');
+  check('削除（重ね着なし）→そのまま衣装を追加できる', (await gCount()) === n0);
+  await closedOk('削除後の追加');
+  await click(page, 'top:undo'); await click(page, 'top:undo');
+  check('削除（重ね着なし）→取り消しで元の衣装が戻る', (await gCount()) === n0 && await page.evaluate((id) => window.costumeBuilder.store.get().garments.some((g) => g.iid === id), loner));
+  await closedOk('取り消し（重ね着なし）');
+  // 1c. 編集中に通知の「元に戻す」で編集対象の衣装が消えても、操作不能にならない
+  await click(page, 'board:add'); await k(page, 'pick:q').fill('スカート'); await click(page, 'pick:item:cb_skirt');
+  const sk = await page.evaluate(() => window.costumeBuilder.store.get().garments.at(-1).iid);
+  await click(page, `card:${sk}:base`);
+  await page.locator('[data-k="toast:undo"]').click();
+  check('編集中に追加を取り消し：衣装が消える', (await gCount()) === n0);
+  await closedOk('編集中に追加を取り消し');
+  await canContinue('編集中に追加を取り消し');
+
+  /* 2. 選択式（select）は1回で確定し、選択後に select へフォーカスを戻さない（iPhone で選択UIが再表示される対策） */
+  const selectOnce = async (key, label) => {
+    const sel = k(page, key);
+    await sel.scrollIntoViewIfNeeded();
+    const vals = await sel.locator('option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
+    const target = vals[Math.min(2, vals.length - 1)];
+    await sel.focus(); // 実機ではタップで select にフォーカスが入ってから選択UIが開く
+    await sel.selectOption(target);
+    const st = await page.evaluate((key) => { const a = document.activeElement; const s = document.querySelector(`[data-k="${key}"]`);
+      return { tag: a.tagName, inLabel: !!(s && s.closest('label') === a), val: s && s.value, open: !!document.querySelector('#side .editor') }; }, key);
+    check(`${label}：1回の選択で値が入る`, st.val === target && st.open, JSON.stringify(st));
+    check(`${label}：選択後のフォーカスは select ではなく見出し`, st.tag !== 'SELECT' && st.inLabel, JSON.stringify(st));
+  };
+  const beforeSel = await snap(page);
+  await click(page, `card:${blouse}:base`);
+  await selectOnce('gp', '衣装の柄'); await click(page, 'gm:mode:custom'); await selectOnce('gm:sel', '衣装の素材');
+  await click(page, 'ed:cancel');
+  const hemTag = await page.evaluate((d) => 'tag:' + window.costumeBuilder.store.get().garments.find((g) => g.iid === d).parts.find((p) => p.type === 'hem').iid, dress);
+  await click(page, hemTag);
+  await selectOnce('pp', '部位の柄'); await click(page, 'pm:mode:custom'); await selectOnce('pm:sel', '部位の素材');
+  await click(page, 'ed:adddeco'); await click(page, 'deco:t:pearl_details'); await click(page, 'dm:mode:custom'); await selectOnce('dm:sel', '部位の装飾の素材');
+  await click(page, 'ed:subcancel'); await click(page, 'ed:cancel');
+  await click(page, `card:${dress}:adddeco`); await k(page, 'deco:q').fill('リボン'); await page.locator('[data-k^="deco:t:"]').first().click();
+  await click(page, 'dm:mode:custom'); await selectOnce('dm:sel', '衣装の装飾の素材');
+  await click(page, 'ed:cancel');
+  await click(page, 'board:addacc'); await k(page, 'acc:q').fill('スカーフ'); await click(page, 'acc:item:cb_acc_scarf:neck_scarf');
+  await selectOnce('ap', '小物の柄'); await click(page, 'am:mode:custom'); await selectOnce('am:sel', '小物の素材');
+  await click(page, 'ed:cancel');
+  check('選択式の確認ではキャンセルで設計データが変わらない', (await snap(page)) === beforeSel);
+  await closedOk('選択式の確認後');
+
   /* 再読込で保持 */
   const s1 = await snap(page);
   await page.waitForTimeout(400);

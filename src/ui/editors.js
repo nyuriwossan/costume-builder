@@ -47,6 +47,29 @@ const warningNotes = (app, iid) => {
   return ws.length ? h('div', { class: 'warn-inline' }, ws.map((w) => h('p', { class: 'warn warn--' + w.severity }, h('b', { text: w.titleJa }), w.messageJa))) : null;
 };
 
+/** 編集画面の対象がまだ衣装セットにあるか。削除や「元に戻す」で対象が消えたら false。
+ *  新規作成中（isNew）のものは保存前なので、取り付け先の衣装・小物があれば有効。 */
+export function editorAlive(app) {
+  const ed = app.ui.editor;
+  if (!ed) return false;
+  const o = app.store.get();
+  const hasG = (id) => o.garments.some((g) => g.iid === id);
+  const hasA = (id) => (o.accessories || []).some((a) => a.iid === id);
+  if (ed.gIid && !hasG(ed.gIid)) return false;
+  if (ed.kind === 'part' && !ed.isNew) { const g = o.garments.find((x) => x.iid === ed.gIid); if (!g || !g.parts.some((p) => p.iid === ed.draft.iid)) return false; }
+  if (ed.kind === 'acc' && !ed.isNew && !hasA(ed.draft.iid)) return false;
+  if (ed.kind === 'deco' && ed.target) {
+    if (ed.target.garment && !hasG(ed.target.garment)) return false;
+    if (ed.target.accessory && !hasA(ed.target.accessory)) return false;
+    if (ed.target.part) { const g = o.garments.find((x) => x.iid === ed.target.garment); if (!g || !g.parts.some((p) => p.iid === ed.target.part)) return false; }
+    if (!ed.isNew) { const host = ed.target.accessory ? o.accessories.find((a) => a.iid === ed.target.accessory)
+      : ed.target.part ? o.garments.find((x) => x.iid === ed.target.garment).parts.find((p) => p.iid === ed.target.part)
+      : o.garments.find((x) => x.iid === ed.target.garment);
+    if (!(host.decorations || []).some((d) => d.iid === ed.draft.iid)) return false; }
+  }
+  return true;
+}
+
 export function renderEditor(app) {
   const ed = app.ui.editor;
   if (ed.kind === 'part') return ed.sub ? decorationEditor(app, ed.sub, { nested: ed }) : partEditor(app, ed);

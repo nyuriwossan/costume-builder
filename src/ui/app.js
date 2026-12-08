@@ -9,7 +9,7 @@ import { OpError } from '../model/ops.js';
 import { renderStart } from './start.js';
 import { renderPick } from './pick.js';
 import { renderBoard, renderOutline } from './board.js';
-import { renderEditor } from './editors.js';
+import { renderEditor, editorAlive } from './editors.js';
 import { renderPreview } from './preview.js';
 
 const DESKTOP = '(min-width: 1024px)';
@@ -68,23 +68,27 @@ export function startApp(root) {
       const wasOpen = !!app.ui.editor;
       app.ui.editor = editor;
       app.ui.expand = {};
-      if (!wasOpen && !app.isDesktop()) history.pushState({ sheet: true }, '', location.hash);
+      if (!wasOpen && !app.isDesktop() && !app._sheetPushed) { history.pushState({ sheet: true }, '', location.hash); app._sheetPushed = true; }
       render();
       const heading = document.querySelector('#side .editor-title');
       if (heading) heading.focus({ preventScroll: true });
       const sheet = document.querySelector('#side');
       if (sheet) sheet.scrollTop = 0;
     },
+    /** 編集画面を閉じる。編集対象が消えて描画中にすでに閉じていた場合も、
+     *  シートの表示・背面の inert・履歴の後始末は必ず行う（削除直後に操作不能になる不具合の対策） */
     closeEditor({ fromHistory = false } = {}) {
-      if (!app.ui.editor) return;
+      const wasOpen = !!app.ui.editor;
+      if (!wasOpen && !app._sheetPushed && !document.body.classList.contains('sheet-open')) return;
       app.ui.editor = null;
-      if (!fromHistory && !app.isDesktop() && history.state && history.state.sheet) { app._skipPop = true; history.back(); }
+      if (!fromHistory && app._sheetPushed && history.state && history.state.sheet) { app._skipPop = true; history.back(); }
+      app._sheetPushed = false;
       render();
-      const back = app._returnFocus && document.querySelector(`[data-k="${CSS.escape(app._returnFocus)}"]`);
-      if (back) back.focus({ preventScroll: false });
+      returnFocus();
     },
     go(route, patch = {}) {
       Object.assign(app.ui, patch, { route, editor: null });
+      app._sheetPushed = false;
       const hash = { start: '#start', pick: '#pick', board: '#board', preview: '#preview' }[route] || '#start';
       if (location.hash !== hash) history.pushState({}, '', hash);
       render();
@@ -111,7 +115,7 @@ export function startApp(root) {
 
   window.addEventListener('popstate', () => {
     if (app._skipPop) { app._skipPop = false; return; }
-    if (app.ui.editor) { app.closeEditor({ fromHistory: true }); return; }
+    if (app.ui.editor || app._sheetPushed) { app._sheetPushed = false; app.closeEditor({ fromHistory: true }); return; }
     const route = { '#pick': 'pick', '#board': 'board', '#preview': 'preview' }[location.hash] || (store.get().garments.length ? 'board' : 'start');
     app.ui.route = route; render();
   });
@@ -169,6 +173,13 @@ export function startApp(root) {
     const snap = snapshotFocus(document.body);
     const route = app.ui.route;
     document.body.dataset.route = route;
+    // 編集対象が消えていたら、描画の前に編集画面を閉じる（シートと inert の状態を内容と食い違わせない）
+    if (app.ui.editor && !editorAlive(app)) {
+      app.ui.editor = null;
+      if (app._sheetPushed && history.state && history.state.sheet) { app._skipPop = true; history.back(); }
+      app._sheetPushed = false;
+      queueMicrotask(returnFocus);
+    }
     const sheetOpen = !!app.ui.editor && !app.isDesktop();
     document.body.classList.toggle('sheet-open', sheetOpen);
     renderHeader();
@@ -181,6 +192,7 @@ export function startApp(root) {
       if (sheetOpen) side.setAttribute('aria-modal', 'true'); else side.removeAttribute('aria-modal');
       side.setAttribute('aria-label', '編集');
       side.replaceChildren(...renderEditor(app).filter(Boolean));
+      if (!app.ui.editor) { render(); return; } // 念のため：描画中に閉じた場合は描き直す
     } else if (route === 'board' && app.isDesktop()) {
       side.setAttribute('role', 'region'); side.removeAttribute('aria-modal');
       side.setAttribute('aria-label', 'プロンプトのプレビュー');
@@ -198,6 +210,16 @@ export function startApp(root) {
     restoreFocus(document.body, snap);
   }
   app.render = render;
+
+  /** 閉じたあとのフォーカス。開いたボタンが消えていれば（衣装の削除など）裁断台の見出しへ */
+  function returnFocus() {
+    const back = app._returnFocus && document.querySelector(`[data-k="${CSS.escape(app._returnFocus)}"]`);
+    if (back) { back.focus({ preventScroll: false }); return; }
+    const a = document.activeElement;
+    if (a && a !== document.body && document.body.contains(a)) return;
+    const fallback = document.querySelector('#main h1, #main [data-autofocus]');
+    if (fallback) { if (!fallback.hasAttribute('tabindex')) fallback.setAttribute('tabindex', '-1'); fallback.focus({ preventScroll: true }); }
+  }
   render();
   return app;
 }

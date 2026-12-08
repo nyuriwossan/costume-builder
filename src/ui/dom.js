@@ -32,8 +32,21 @@ export function restoreFocus(root, snap) {
   for (const [k, top] of snap.scrolls) { const el = root.querySelector(`[data-scroll-k="${k}"]`); if (el) el.scrollTop = top; }
   if (!snap.key) return;
   const el = root.querySelector(`[data-k="${CSS.escape(snap.key)}"]`);
+  if (el && opensPicker(el)) {
+    // iPhone の Safari では、選択直後に select（や色の入力）へ focus() すると選択UIがもう一度開く。
+    // 旧工房と同じく、操作対象そのものではなく見出し（label）へフォーカスを置く。
+    const label = el.closest('label') || (el.id && root.querySelector(`label[for="${CSS.escape(el.id)}"]`));
+    if (label) { if (!label.hasAttribute('tabindex')) label.setAttribute('tabindex', '-1'); label.focus({ preventScroll: true }); }
+    return;
+  }
   if (el) {
     el.focus({ preventScroll: true });
     if (snap.value && el.setSelectionRange) try { el.setSelectionRange(snap.value.start, snap.value.end); } catch { /* 型による */ }
   }
+}
+
+/** フォーカスしただけで端末の選択UIが開き得る要素 */
+export function opensPicker(el) {
+  if (el.tagName === 'SELECT') return true;
+  return el.tagName === 'INPUT' && /^(color|date|datetime-local|month|time|week|file)$/.test(el.type);
 }
