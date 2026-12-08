@@ -93,9 +93,9 @@ export const partTypes = [
         { ref: 'parts.sleeves/detached_sleeves', mod: 'detached' },
         { ref: 'parts.sleeves/overlay_sleeves', mod: 'sheer-overlay' }
       ] },
-      { key: 'cuff', labelJa: '袖口', role: 'sub', options: ref('parts.cuffs', ['plain_cuffs', 'narrow_cuffs', 'wide_cuffs', 'folded_cuffs',
-        'rolled_cuffs', 'buttoned_cuffs', 'french_cuffs', 'buckled_cuffs', 'elastic_cuffs', 'ribbed_cuffs', 'flared_cuffs', 'split_cuffs',
-        'ruffled_cuffs', 'lace_cuffs', 'ornate_cuffs']) }
+      { key: 'cuff', labelJa: '袖口', role: 'sub', options: ref('parts.cuffs', ['plain_cuffs', 'lace_cuffs', 'ruffled_cuffs', 'buttoned_cuffs',
+        'french_cuffs', 'folded_cuffs', 'rolled_cuffs', 'wide_cuffs', 'narrow_cuffs', 'flared_cuffs', 'ornate_cuffs', 'buckled_cuffs',
+        'elastic_cuffs', 'ribbed_cuffs', 'split_cuffs']) }
     ]
   },
   {

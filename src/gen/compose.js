@@ -336,7 +336,7 @@ function decoJa(outfit, garment, d) {
 export function partSummaryJa(part) {
   const pt = getPartType(part.type);
   const v = partValues(part);
-  const labels = v.active.map((e) => e.opt.labelJa);
+  const labels = v.active.map((e) => (e.axis.role === 'sub' ? e.axis.labelJa + '：' : '') + e.opt.labelJa);
   return { label: pt ? pt.labelJa : part.type, side: part.side === 'left' ? '左' : part.side === 'right' ? '右' : '', values: labels };
 }
 export function japaneseStructure(outfit) {
