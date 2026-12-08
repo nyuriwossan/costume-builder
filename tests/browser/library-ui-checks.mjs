@@ -136,7 +136,7 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
     await click(page, 'board:palette'); await click(page, 'ed:libsave'); await click(page, 'lib:save:commit');
     check('配色を保存できる', await waitLib(page, () => window.costumeBuilder.lib.entries.some((e) => e.kind === 'palette')));
     await click(page, 'ed:cancel');
-    await page.evaluate(async () => { const a = window.costumeBuilder; a.commit((o) => ({ ...o, palette: { primary: null, secondary: null, accent: null, metal: null, gem: null } }), '配色を空にする'); });
+    await page.evaluate(async () => { const a = window.costumeBuilder; a.commit((o) => ({ ...o, palette: { primary: null, secondary: null, accent: null, metal: null, gem: null } }), 'テスト用に配色を削除'); });
     await click(page, 'board:palette'); await click(page, 'ed:libpick');
     const pEntry = await page.evaluate(() => window.costumeBuilder.lib.entries.find((e) => e.kind === 'palette'));
     await click(page, 'lib:pick:item:' + pEntry.id); await click(page, 'lib:use:commit');
@@ -290,7 +290,7 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
       const fs = await import('node:fs');
       const text = fs.readFileSync(await dl2.path(), 'utf8');
       const cur = JSON.stringify(await store(page));
-      await page.evaluate(() => window.costumeBuilder.commit((o) => ({ ...o, garments: [], layering: [], accessories: [] }), 'テスト用に空にする'));
+      await page.evaluate(() => window.costumeBuilder.commit((o) => ({ ...o, garments: [], layering: [], accessories: [] }), 'テスト用に衣装を削除'));
       await click(page, 'lib:import');
       await k(page, 'lib:import:text').fill(text); await click(page, 'lib:import:paste');
       await click(page, 'lib:import:outfit:replace');

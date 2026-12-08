@@ -25,6 +25,25 @@ execFileSync(process.execPath, [resolve(root, 'tools/build-site.mjs'), '--editio
 const { server, origin } = await serve({ root, legacyDir, extra: [['/costume-builder-staging/', stagingDir]] });
 const engine = process.env.CB_ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch(opt('--browser') || process.env.CB_BROWSER ? { executablePath: opt('--browser') || process.env.CB_BROWSER } : {});
+/* テスト中に出たすべての通知（トースト）の文を集め、最後に文型を検査する。
+ * 通知は「操作の名前＋しました」で作るので、名前が動詞で終わると「開くしました」のような誤りになる（2026-12-09 に実例） */
+const toasts = new Set();
+{
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (o) => {
+    const c = await newContext(o);
+    await c.exposeBinding('__cbToast', (_src, text) => { if (text) toasts.add(text); });
+    await c.addInitScript(() => {
+      const watch = () => {
+        const el = document.getElementById('toast');
+        if (!el) { requestAnimationFrame(watch); return; }
+        new MutationObserver(() => { const t = el.querySelector('span'); if (t && window.__cbToast) window.__cbToast(t.textContent); }).observe(el, { childList: true, subtree: true });
+      };
+      document.addEventListener('DOMContentLoaded', watch);
+    });
+    return c;
+  };
+}
 const results = [];
 let current = '';
 const notes = [];
@@ -535,6 +554,15 @@ await runLibraryUiChecks({ browser, origin, check, setCurrent: (name) => { curre
 
 /* ライブラリ（保存基盤・時間切れ・大きさ・一時保存の表示）。tests/browser/library-checks.mjs */
 if (only !== 'library-ui') await runLibraryChecks({ browser, origin, check, setCurrent: (name) => { current = name; }, note, layout, shots: (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null) });
+
+current = 'toast-wording';
+{
+  // 「しました」の直前がひらがなの通知は、動詞に「しました」を付けた誤り（例：開くしました・取り付けしました）
+  const bad = [...toasts].filter((t) => /[ぁ-ゖ]しました/.test(t));
+  check(`通知の文型（${toasts.size}種類の通知を検査）：動詞＋「しました」になっていない`, toasts.size > 20 && !bad.length, bad.join(' / '));
+  const nested = [...toasts].filter((t) => /「[^」]*「/.test(t));
+  check('通知のかぎかっこが入れ子になっていない（中は『』）', !nested.length, nested.join(' / '));
+}
 
 await browser.close();
 server.close();
