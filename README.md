@@ -2,9 +2,9 @@
 
 画像生成AI向けの衣装プロンプトを、服を仕立てるような感覚で組み立てられる無料Webツールです。衣装・パーツ・装飾・小物を自由に組み合わせ、作成したデザインを保存・再利用できます。
 
-- 版：v1.0.0（公開準備中。まだ公開していません）
+- 版：v1.0.0（2026-12-09 公開）
 - 利用料金：無料（登録不要。データはサーバーに送りません）
-- 公開予定の場所：GitHub Pages（`https://nyuriwossan.github.io/costume-builder/`）
+- 公開先：https://nyuriwossan.github.io/costume-builder/
 
 ## できること
 
@@ -61,5 +61,5 @@ node tools/vocab-report.mjs                  # docs/VOCABULARY_ADDITIONS.md を�
 
 ## ブランチとライセンス
 
-- `develop`：開発ブランチ。`main` は公開のときに作ります。
+- `main`：公開している版（GitHub Pages で配信）。`develop`：開発ブランチ。検証してから `main` へ反映します。
 - ライセンスは設定していません（v1.0.0 の方針）。
