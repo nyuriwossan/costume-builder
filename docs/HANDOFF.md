@@ -189,7 +189,7 @@
 - claude.ai の非公開アーティファクトで提供している（GitHub Pages とは無関係）。
   - URL：https://claude.ai/artifact/EWkG5kqjDgJswQmFHHXDiq
   - slug：`6d6e0827-8a1d-4614-9de0-d96e2575db5a`
-  - 最新の版：`1796726238-37d7`（Phase 2.1）
+  - 最新の版：`1796741911-f191`（Phase 3a：ライブラリ・JSON入出力。2026-12-08）
   - 閲覧範囲：所有者のみ
 - 更新の手順：
   1. 作業用フォルダに `index.html`、`styles/`、`src/` をコピーする。
