@@ -29,6 +29,17 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
     await layout(page, 'はじめの画面（ライブラリの入口）');
     check('はじめの画面に、見本の予告を出さない', !(await page.locator('#main').textContent()).includes('衣装見本'));
     check('はじめの画面に版を表示する', /衣装設計工房 v\d+\.\d+\.\d+/.test(await page.locator('#main').textContent()));
+    // アイコンと manifest がサブパスで配信される（2026-12-09、v1.1.1）
+    const assets = await page.evaluate(async () => {
+      const hrefs = [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map((l) => l.href);
+      const m = await (await fetch(document.querySelector('link[rel="manifest"]').href)).json();
+      const icons = m.icons.map((i) => new URL(i.src, document.querySelector('link[rel="manifest"]').href).href);
+      const out = [];
+      for (const u of [...hrefs, ...icons]) { const r = await fetch(u); out.push({ u, ok: r.ok, type: r.headers.get('content-type') || '' }); }
+      return { out, name: m.name };
+    });
+    check('アイコンと manifest がサブパスから読める', assets.out.length === 6 && assets.out.every((a) => a.ok && a.u.includes('/costume-builder/') && /image\/png|manifest\+json/.test(a.type)), JSON.stringify(assets));
+    check('ホーム画面の表示名は「衣装設計工房」', assets.name === '衣装設計工房');
     await click(page, 'start:guide');
     await layout(page, '使い方');
     await shots(page, `${vp.name}-guide`);

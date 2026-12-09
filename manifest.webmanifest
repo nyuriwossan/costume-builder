@@ -1,0 +1,15 @@
+{
+  "name": "衣装設計工房",
+  "short_name": "衣装設計工房",
+  "description": "画像生成AI向けの衣装プロンプトを、服を仕立てるような感覚で組み立てられる無料Webツールです。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#1F4A40",
+  "theme_color": "#1F4A40",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

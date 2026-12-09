@@ -26,7 +26,7 @@ const dest = resolve(out);
 if (dest === root || dest.startsWith(join(root, 'src'))) { console.error('出力先にリポジトリ自身は使えません'); process.exit(2); }
 if (existsSync(dest)) rmSync(dest, { recursive: true });
 mkdirSync(dest, { recursive: true });
-for (const f of ['index.html', 'styles', 'src']) cpSync(join(root, f), join(dest, f), { recursive: true });
+for (const f of ['index.html', 'manifest.webmanifest', 'icons', 'styles', 'src']) cpSync(join(root, f), join(dest, f), { recursive: true });
 // 実行時に読み込まないファイル（Phase 3b を再開するときの資産）は配らない
 for (const f of ['src/data/legacy/presets.js', 'src/data/legacy/reserve.js']) rmSync(join(dest, f), { force: true });
 
@@ -44,6 +44,15 @@ if (edition === 'staging') {
 }
 if (edition === 'staging' && !env.includes("'costumeBuilderStaging.'")) { console.error('env.js の書き換えに失敗しました'); process.exit(1); }
 writeFileSync(envPath, env);
+// ホーム画面の表示名：検証版・プレビューは本番と見分けられる名前にする（アイコンは同じ）
+{
+  const mp = join(dest, 'manifest.webmanifest');
+  const m = JSON.parse(readFileSync(mp, 'utf8'));
+  const label = edition === 'staging' ? '衣装設計工房（検証版）' : '衣装設計工房（プレビュー）';
+  m.name = label; m.short_name = edition === 'staging' ? '検証版 衣装設計' : '衣装設計工房';
+  writeFileSync(mp, JSON.stringify(m, null, 2) + '\n');
+  html = html.replace('<meta name="apple-mobile-web-app-title" content="衣装設計工房">', `<meta name="apple-mobile-web-app-title" content="${m.short_name}">`);
+}
 writeFileSync(join(dest, 'index.html'), html);
 writeFileSync(join(dest, '.nojekyll'), ''); // GitHub Pages で Jekyll の処理をさせない（ファイルをそのまま配る）
 if (edition === 'staging') {
