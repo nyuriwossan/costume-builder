@@ -665,11 +665,12 @@
 
 ## 小物（Phase 2）
 
-小物の種類は **18件**、編集軸の値は延べ **422件**（旧語彙 59件、新規 363件。宝石のように複数の種類で共有する値は種類ごとに数えている）。
+小物の種類は **19件**、編集軸の値は延べ **429件**（旧語彙 59件、新規 370件。宝石のように複数の種類で共有する値は種類ごとに数えている）。
 
 | 種類 | 分類 | 左右 | 色 | 素材 | 取り付け | 軸 |
 |---|---|---|---|---|---|---|
 | `cb_acc_headwear` 帽子・頭飾り | 頭・顔 | — | 色 | 可 | — | 種類・つば・かぶり方 |
+| `cb_acc_nursecap` ナースキャップ | 頭・顔 | — | 色＋十字の色 | 可 | — | 形・十字マーク・かぶり方 |
 | `cb_acc_hair` 髪飾り・髪留め | 頭・顔 | 片方 | 色＋宝石の色 | 可 | — | 種類・宝石・付ける位置 |
 | `cb_acc_mask` 仮面・マスク | 頭・顔 | — | 色 | 可 | — | 種類・着け方 |
 | `cb_acc_eyewear` 眼鏡・モノクル | 頭・顔 | 片方 | 色＋レンズの色 | 可 | — | 種類・フレームの形・掛け方 |
@@ -731,6 +732,18 @@
 | かぶり方 | 位置 | `cb_hwear_tilted` | 傾けて |  | at: tilted to one side | 新規 |
 | かぶり方 | 位置 | `cb_hwear_back` | 後ろ寄りに |  | at: worn toward the back of the head | 新規 |
 | かぶり方 | 位置 | `cb_hwear_low` | 目深に |  | at: pulled low over the eyes | 新規 |
+
+### ナースキャップ（`cb_acc_nursecap`）
+
+| 軸 | 役割 | ID | 日本語名 | 英語 | 新しい英語の形 | 由来 |
+|---|---|---|---|---|---|---|
+| 形 | 形状（名詞句） | `cb_ncap_classic` | 定番のナースキャップ | nurse cap |  | 新規 |
+| 形 | 形状（名詞句） | `cb_ncap_small` | 小さめのナースキャップ | small nurse cap |  | 新規 |
+| 形 | 形状（名詞句） | `cb_ncap_folded` | 折り返しのあるナースキャップ | folded-brim nurse cap |  | 新規 |
+| 十字マーク | 印（十字など） | `cb_ncap_plain` | 無地（十字なし） |  | mod: plain / suffix: with no cross or emblem | 新規 |
+| 十字マーク | 印（十字など） | `cb_ncap_cross` | 十字マークあり |  | suffix: with a small {color}cross mark | 新規 |
+| かぶり方 | 位置 | `cb_ncwear_back` | 後ろ寄りに |  | at: worn toward the back of the head | 新規 |
+| かぶり方 | 位置 | `cb_ncwear_tilted` | 傾けて |  | at: tilted to one side | 新規 |
 
 ### 髪飾り・髪留め（`cb_acc_hair`）
 

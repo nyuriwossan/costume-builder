@@ -234,6 +234,100 @@ for (const vp of only ? [] : VIEWPORTS) {
   }
   await click(page, 'pv:fmt:detailed' + sfx).catch(() => {});
 
+  /* 出力補助（2026-12-09）：出力目的・表示の補助・追加位置・衣装だけコピー。設計データと保存品は変えない */
+  {
+    const before = await snap(page);
+    const store0 = await storageDump(page);
+    if (!vp.mobile) {
+      // PC の右パネル：選択欄は出さず、出力目的の1行だけ
+      check('出力補助：PCの右パネルに出力目的の1行', await k(page, 'pv:dsp:line:c').isVisible());
+      check('出力補助：PCの右パネルに選択欄を出さない', (await page.locator('#side [data-k^="pv:purpose:"]').count()) === 0);
+    }
+    await click(page, 'dock:preview');
+    const pre = () => page.locator('#main pre.output').first().textContent();
+    const body = async (fmt, hexOn) => page.evaluate(([f, x]) => window.__cbBody(f, x), [fmt, hexOn]);
+    await page.evaluate(async () => {
+      const C = await import('./src/gen/compose.js');
+      window.__cbBody = (f, x) => {
+        const o = window.costumeBuilder.store.get();
+        if (f === 'short') return C.short(o, { includeHex: x });
+        if (f === 'markdown') return C.markdown(o, { includeHex: x });
+        if (f === 'ja') return C.japaneseStructure(o);
+        return C.detailedSentences(o, { includeHex: x }).sentences.join('\n');
+      };
+    });
+    await click(page, 'pv:fmt:detailed'); await click(page, 'pv:hex:off');
+    check('出力補助：初期は通常のイラスト', (await k(page, 'pv:purpose:normal').getAttribute('aria-pressed')) === 'true');
+    check('出力補助：通常・補助なしでは従来の出力と完全一致', (await pre()) === EXPECTED, await pre());
+    check('出力補助：通常・補助なしでは「衣装だけコピー」を出さない', (await page.locator('[data-k="pv:copybody"]').count()) === 0);
+    await layout(page, '出力補助（通常）');
+    // 全身表示
+    await click(page, 'pv:purpose:fullbody');
+    const fb = await pre();
+    check('出力補助：全身表示は本体の後ろに改行で追加', fb.startsWith(EXPECTED + '\nFull-body view showing the entire outfit clearly'), fb);
+    check('出力補助：追加部分を区別して表示', (await page.locator('#main pre.output .output-add').count()) === 1);
+    // 表示の補助を開いて変更
+    await click(page, 'pv:dsp:open');
+    check('出力補助：全身表示では全身を外せない', await k(page, 'pv:dsp:full').isDisabled());
+    check('出力補助：全身表示ではポーズの「指定しない」を選べない', await k(page, 'pv:dsp:pose:none').isDisabled());
+    await click(page, 'pv:dsp:bg:white'); await click(page, 'pv:dsp:pose:natural'); await click(page, 'pv:dsp:center');
+    const fb2 = await pre();
+    check('出力補助：補助の変更が反映される', /standing upright in a relaxed natural pose with the arms at the sides, on a plain white background\.$/.test(fb2) && !/centered/.test(fb2), fb2);
+    await click(page, 'pv:purpose:fullbody');
+    check('出力補助：同じ目的を押してもリセットしない', (await pre()) === fb2, await pre());
+    // 形式・HEX表示を変えても保持
+    await click(page, 'pv:fmt:short'); await click(page, 'pv:hex:on');
+    check('出力補助：形式・HEXを変えても目的を保持', (await k(page, 'pv:purpose:fullbody').getAttribute('aria-pressed')) === 'true' && (await k(page, 'pv:dsp:bg:white').getAttribute('aria-pressed')) === 'true');
+    const sh = await pre(); const shBody = await body('short', true);
+    check('出力補助：短縮版は本体の後ろにカンマで追加', sh === shBody + ', full body, uncropped, feet visible, outfit clearly visible, standing, relaxed natural pose, arms at sides, white background', sh);
+    // 先頭に追加
+    await click(page, 'pv:dsp:pos:start');
+    const st = await pre();
+    check('出力補助：先頭に追加（本体は変えない）', st === 'full body, uncropped, feet visible, outfit clearly visible, standing, relaxed natural pose, arms at sides, white background, ' + shBody, st);
+    // コピー：表示と一致／衣装だけ
+    if (engine === chromium) {
+      await click(page, 'pv:copy'); await page.waitForTimeout(150);
+      check('出力補助：コピー内容が表示と一致', (await page.evaluate(() => navigator.clipboard.readText())) === st);
+      await click(page, 'pv:copybody'); await page.waitForTimeout(150);
+      check('出力補助：衣装だけコピーは従来の本体と一致（先頭に追加でも）', (await page.evaluate(() => navigator.clipboard.readText())) === shBody);
+    }
+    // Markdown・日本語構造
+    await click(page, 'pv:fmt:markdown');
+    const md = await pre();
+    check('出力補助：Markdownは見出し付きで先頭に', md.startsWith('## Presentation\n- Full-body view') && md.endsWith(await body('markdown', true)), md);
+    await click(page, 'pv:fmt:ja');
+    const ja = await pre();
+    check('出力補助：日本語構造で設定内容を確認できる', ja.startsWith('表示用の追加\n　出力目的：全身表示') && ja.includes('追加位置：先頭に追加（構図優先）') && ja.endsWith(await body('ja', false)), ja);
+    // 三面図：目的の切り替えで初期値へ。追加位置は保つ
+    await click(page, 'pv:fmt:detailed'); await click(page, 'pv:hex:off');
+    await click(page, 'pv:purpose:sheet');
+    check('出力補助：三面図の初期値（白・腕を少し開く・全身）', (await k(page, 'pv:dsp:bg:white').getAttribute('aria-pressed')) === 'true'
+      && (await k(page, 'pv:dsp:pose:open').getAttribute('aria-pressed')) === 'true' && (await k(page, 'pv:dsp:full').getAttribute('aria-pressed')) === 'true');
+    check('出力補助：三面図では中央配置・背景なしを選べない', (await k(page, 'pv:dsp:center').isDisabled()) && (await k(page, 'pv:dsp:bg:none').isDisabled()));
+    const sh3 = await pre();
+    check('出力補助：三面図（先頭）', sh3.startsWith('Outfit reference sheet, a character turnaround with three views side by side in a single image') && sh3.endsWith('\n' + EXPECTED), sh3);
+    check('出力補助：三面図の案内', /正確に再現されないことがあります/.test(await page.locator('#main .purpose-notes').textContent()));
+    await layout(page, '出力補助（三面図・補助を開いた状態）');
+    await shot(page, vp, '06b-preview-sheet', true);
+    // 再読み込み後も保持
+    await page.reload(); await page.waitForSelector('[data-k="dock:preview"]'); await click(page, 'dock:preview');
+    check('出力補助：再読み込み後も目的と追加位置を保持', (await k(page, 'pv:purpose:sheet').getAttribute('aria-pressed')) === 'true' && (await pre()).startsWith('Outfit reference sheet'));
+    // 立ち絵の案内
+    await click(page, 'pv:purpose:tachie');
+    check('出力補助：立ち絵は透明背景を約束しない', /透明な背景の画像にはなりません/.test(await page.locator('#main .purpose-notes').textContent()) && !/transparent/i.test(await pre()));
+    // 設計データ・保存品は変わらない（保存されるのは表示設定だけ）
+    check('出力補助：設計データが変わらない', (await snap(page)) === before);
+    const store1 = await storageDump(page);
+    const changed = Object.keys({ ...store0.local, ...store1.local }).filter((key) => store0.local[key] !== store1.local[key]);
+    check('出力補助：変わった保存項目は表示設定だけ', changed.every((key) => key === 'costumeBuilder.v1.prefs'), changed.join(', '));
+    const prefs = JSON.parse(store1.local['costumeBuilder.v1.prefs'] || '{}');
+    check('出力補助：表示設定に目的を記憶', prefs.display && prefs.display.purpose === 'tachie' && prefs.display.position === 'start', JSON.stringify(prefs));
+    // 元に戻す（以降のテストは通常・末尾で行う）
+    await click(page, 'pv:purpose:normal'); await click(page, 'pv:dsp:pos:end'); await click(page, 'pv:dsp:open');
+    check('出力補助：通常に戻すと従来の出力', (await pre()) === EXPECTED, await pre());
+    await click(page, 'pv:back');
+  }
+
   /* 開閉・キャンセルでは設計データが変わらない */
   let s0 = await snap(page);
   const sleevesTag = await page.evaluate((gi) => window.costumeBuilder.store.get().garments[0].parts.find((p) => p.type === 'sleeves').iid, g);
@@ -367,6 +461,28 @@ for (const vp of only ? [] : VIEWPORTS) {
   await click(page, 'ed:adddeco'); await click(page, 'deco:t:pearl_details'); await click(page, 'dc:mode:inherit');
   check('小物の装飾の連動先は「取り付け先」が先頭', (await k(page, 'dc:link:host:color').getAttribute('aria-pressed')) === 'true');
   await click(page, 'ed:subcommit'); await click(page, 'ed:commit');
+  /* ナースキャップ（2026-12-09）：十字は選んだときだけ。十字の色に赤系を出さない・設定させない。確認後に外して元に戻す */
+  {
+    const before = await snap(page);
+    await addAcc('ナース', 'acc:item:cb_acc_nursecap:cb_ncap_classic');
+    check('ナースキャップ：十字を選ぶまで十字の色の欄を出さない', (await page.locator('[data-k^="ac2:"]').count()) === 0);
+    await click(page, 'acc:mark:cb_ncap_cross');
+    await click(page, 'ac2:mode:custom');
+    check('ナースキャップ：十字の色に赤・ピンクの系統を出さない', (await page.locator('[data-k="ac2:fam:red"], [data-k="ac2:fam:pink"]').count()) === 0);
+    await click(page, 'ac2:fam:gem');
+    check('ナースキャップ：赤い宝石色を出さない', (await page.locator('[data-k="ac2:c:ruby_red"]').count()) === 0 && (await page.locator('[data-k^="ac2:c:"]').count()) > 0);
+    await click(page, 'ac2:hexopen'); await k(page, 'ac2:hex').fill('#e00000'); await click(page, 'ac2:hexset');
+    check('ナースキャップ：赤いHEXは設定させない', /赤系の色は選べません/.test(await page.locator('#side .field-error').first().textContent()));
+    await click(page, 'ac2:fam:blue'); await click(page, 'ac2:c:royal_blue');
+    await layout(page, 'ナースキャップの編集');
+    await click(page, 'ed:commit');
+    const cap = await page.evaluate(() => window.costumeBuilder.store.get().accessories.find((a) => a.category === 'cb_acc_nursecap'));
+    check('ナースキャップ：十字の色を保存', cap && cap.values.mark === 'cb_ncap_cross' && cap.color2 && cap.color2.colorId === 'royal_blue' && !cap.color2.hex, JSON.stringify(cap));
+    await click(page, 'acc:' + cap.iid); await click(page, 'ed:remove');
+    const strip = (j) => { const x = JSON.parse(j); delete x.updatedAt; return JSON.stringify(x); };
+    const after = await snap(page);
+    check('ナースキャップ：外すと設計が元に戻る（更新日時を除く）', strip(after) === strip(before), after.slice(0, 400));
+  }
   /* ベルト（小物）をワンピースに取り付け、衣装付属の帯と併用 */
   const dress = await page.evaluate(() => window.costumeBuilder.store.get().garments.find((x) => x.catalogId === 'cb_dress').iid);
   await click(page, `pin:${dress}:waist:both`); await click(page, 'ax:sash:obi'); await click(page, 'ed:commit');

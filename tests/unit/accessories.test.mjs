@@ -8,8 +8,8 @@ import { validateOutfit } from '../../src/model/schema.js';
 
 const add = (o, cat, values, extra = {}) => { const a = O.newAccessoryDraft(cat, values); Object.assign(a, extra); return { o: O.commitAccessory(o, a), a }; };
 
-test('小物の語彙：18区分、新規IDは cb_、各区分の中でIDが重複せず、役割に応じた英語を持つ', () => {
-  assert.equal(catalog.accessoryTypes.length, 18);
+test('小物の語彙：19区分（2026-12-09 ナースキャップを追加）、新規IDは cb_、各区分の中でIDが重複せず、役割に応じた英語を持つ', () => {
+  assert.equal(catalog.accessoryTypes.length, 19);
   for (const t of accessoryTypes) assert.match(t.id, /^cb_acc_[a-z]+$/);
   for (const t of catalog.accessoryTypes) {
     assert.ok(t.labelJa && t.head, t.id);
@@ -23,6 +23,7 @@ test('小物の語彙：18区分、新規IDは cb_、各区分の中でIDが重�
         if (a.role === 'mod') assert.ok(o.mod, t.id + ' ' + o.id);
         if (a.role === 'suffix') assert.ok(o.suffix, o.id);
         if (a.role === 'position') assert.ok(o.at, o.id);
+        if (a.role === 'mark') assert.ok(o.mod || o.suffix, o.id);
         assert.doesNotMatch([o.en, o.mod, o.suffix, o.at].join(' '), /\b(grey|colour|jewellery|armour)\b/);
       }
       if (a.showWhen) assert.ok(t.axes.some((x) => x.key === a.showWhen.axis));

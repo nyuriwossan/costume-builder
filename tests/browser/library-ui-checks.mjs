@@ -35,7 +35,7 @@ export async function runLibraryUiChecks({ browser, origin, check, setCurrent, l
     const guide = await page.locator('#main').textContent();
     check('使い方：保存は端末のブラウザの中だけ・バックアップ・旧工房のデータは取り込めない、を説明する', /この端末のブラウザの中にだけ/.test(guide) && /バックアップを書き出す/.test(guide) && /衣装プロンプト工房/.test(guide));
     check('使い方の画面は #guide', (await page.evaluate(() => location.hash)) === '#guide');
-    await page.locator('#main nav a').nth(3).click();
+    await page.locator('#main nav a', { hasText: '保存とバックアップ' }).click(); // 2026-12-09 節「衣装を見せる出力」を追加したので、番号ではなく名前で選ぶ
     check('目次から節へ移れる（ハッシュは変えない）', (await page.evaluate(() => location.hash)) === '#guide' && (await page.evaluate(() => document.activeElement && document.activeElement.id)) === 'g-backup');
     await click(page, 'guide:back');
 

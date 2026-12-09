@@ -75,7 +75,7 @@ p('## 装飾の位置（新規）', '', '| ID | 日本語名 | 英語 |', '|---|
   ...catalog.notPromoted.map((x) => `| ${x.refs.map((r) => '`' + r + '`').join('<br>')} | ${x.reasonJa} |`), '');
 /* 小物（Phase 2） */
 const accGroupJa = Object.fromEntries(catalog.accessoryGroups.map((g) => [g.id, g.labelJa]));
-const accRoleJa = { ...roleJa, position: '位置', gem: '宝石' };
+const accRoleJa = { ...roleJa, position: '位置', gem: '宝石', mark: '印（十字など）' };
 const accOpts = catalog.accessoryTypes.flatMap((t) => t.axes.flatMap((a) => a.options.map((o) => ({ t, a, o }))));
 const accCb = accOpts.filter((x) => x.o.source === 'cb');
 p('## 小物（Phase 2）', '',
