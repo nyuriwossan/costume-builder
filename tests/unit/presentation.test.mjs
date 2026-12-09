@@ -151,7 +151,13 @@ test('人魚の衣装：足と立ち姿の語を尾びれ向けに置き換え�
   }
   const fb = P.displayAddition(o, P.choosePurpose({}, 'fullbody'), 'short');
   assert.ok(fb.includes('entire tail visible') && fb.includes('upright pose'));
-  assert.ok(P.displayAddition(o, P.choosePurpose({}, 'sheet'), 'detailed').includes('from head to tail fin'));
+  for (const p of ['fullbody', 'sheet']) {
+    // 尾びれの先端まで画面内に収める（2026-12-09 強化）
+    const st = P.choosePurpose({}, p);
+    assert.ok(P.displayAddition(o, st, 'short').includes('entire tail visible, tail fin fully in frame'), p);
+    const d = P.displayAddition(o, st, 'detailed');
+    assert.ok(d.includes('uncropped from head to the tip of the tail fin, with the entire tail and tail fin fully inside the frame'), d);
+  }
   assert.ok(P.displayAddition(o, P.choosePurpose({}, 'fullbody'), 'ja').includes('尾びれ'));
   const { o: plain } = caseOne();
   assert.ok(!P.hasMerfolk(plain));

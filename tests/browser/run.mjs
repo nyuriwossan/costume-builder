@@ -306,7 +306,7 @@ for (const vp of only ? [] : VIEWPORTS) {
     check('出力補助：三面図では中央配置・背景なしを選べない', (await k(page, 'pv:dsp:center').isDisabled()) && (await k(page, 'pv:dsp:bg:none').isDisabled()));
     const sh3 = await pre();
     check('出力補助：三面図（先頭）', sh3.startsWith('Outfit reference sheet, a character turnaround with three views side by side in a single image') && sh3.endsWith('\n' + EXPECTED), sh3);
-    check('出力補助：三面図の案内', /正確に再現されないことがあります/.test(await page.locator('#main .purpose-notes').textContent()));
+    check('出力補助：三面図の案内（横長の比率・再現性）', /横長（4:3・16:9 など）がおすすめ/.test(await page.locator('#main .purpose-notes').textContent()) && /正確に再現されないことがあります/.test(await page.locator('#main .purpose-notes').textContent()));
     await layout(page, '出力補助（三面図・補助を開いた状態）');
     await shot(page, vp, '06b-preview-sheet', true);
     // 再読み込み後も保持

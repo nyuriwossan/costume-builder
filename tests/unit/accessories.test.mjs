@@ -117,3 +117,23 @@ test('手袋は旧工房の4軸を使い、腕カバーでは指先の軸を休�
   assert.equal(G.detailed(o), 'Elbow-length knit arm warmers.');
   assert.ok(getAccessoryType('cb_acc_gloves').axes.find((a) => a.key === 'fingertips').showWhen);
 });
+
+test('小物の修飾語が種類名と同じ意味なら重ねない（2026-12-09）。別の意味の修飾語・色・素材は残す', async () => {
+  const G = await import('../../src/gen/compose.js');
+  const S = await import('../../src/model/schema.js');
+  const phrase = (values, color) => {
+    const o = S.createOutfit(); o.garments.push(S.createGarment('cb_dress'));
+    const a = S.createAccessory('cb_acc_shoes'); a.values = values; if (color) a.color = { mode: 'custom', colorId: color };
+    o.accessories.push(a);
+    return G.short(o).split(', ').slice(1).join(', ');
+  };
+  assert.equal(phrase({ type: 'knee_high_boots', shaft: 'cb_shaft_knee', heel: 'cb_heel_stiletto', fastening: 'cb_fasten_lace' }, 'jet_black'),
+    'stiletto-heeled lace-up jet black polished knee-high boots');
+  assert.equal(phrase({ type: 'lace_up_boots', fastening: 'cb_fasten_lace', shaft: 'cb_shaft_thigh' }), 'thigh-high lace-up boots');
+  assert.equal(phrase({ type: 'cb_shoe_ankle_boots', shaft: 'cb_shaft_ankle' }), 'ankle boots');
+  assert.equal(phrase({ type: 'cb_shoe_platform', heel: 'cb_heel_platform' }), 'platform shoes');
+  // 別の意味（high-heeled と knee-high）は残す。種類名に入っていない丈も残す
+  assert.equal(phrase({ type: 'knee_high_boots', heel: 'cb_heel_high' }), 'high-heeled polished knee-high boots');
+  assert.equal(phrase({ type: 'cb_shoe_boots', shaft: 'cb_shaft_knee' }), 'knee-high boots');
+  assert.equal(phrase({ type: 'knee_high_boots', shaft: 'cb_shaft_thigh' }), 'thigh-high polished knee-high boots'); // 食い違いは消さない（意図の判断は利用者に任せる）
+});
